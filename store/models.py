@@ -1,10 +1,10 @@
 
 from django.db import models
+from django.conf import settings
 
 
 # ==========================================
 # PRODUCT MODEL
-# Website ke products ki details save karega
 # ==========================================
 
 class Product(models.Model):
@@ -16,15 +16,9 @@ class Product(models.Model):
         default="Pooja Samagri"
     )
 
-    sku = models.CharField(
-        max_length=40,
-        blank=True
-    )
+    sku = models.CharField(max_length=40, blank=True)
 
-    price = models.DecimalField(
-        max_digits=10,
-        decimal_places=2
-    )
+    price = models.DecimalField(max_digits=10, decimal_places=2)
 
     original_price = models.DecimalField(
         max_digits=10,
@@ -32,27 +26,15 @@ class Product(models.Model):
         default=0
     )
 
-    short_desc = models.CharField(
-        max_length=250,
-        blank=True
-    )
+    short_desc = models.CharField(max_length=250, blank=True)
 
     description = models.TextField(blank=True)
 
-    image_url = models.URLField(
-        max_length=500,
-        blank=True
-    )
+    image_url = models.URLField(max_length=500, blank=True)
 
-    images = models.JSONField(
-        default=list,
-        blank=True
-    )
+    images = models.JSONField(default=list, blank=True)
 
-    highlights = models.JSONField(
-        default=list,
-        blank=True
-    )
+    highlights = models.JSONField(default=list, blank=True)
 
     rating = models.DecimalField(
         max_digits=3,
@@ -77,8 +59,74 @@ class Product(models.Model):
 
 
 # ==========================================
+# CUSTOMER PROFILE MODEL
+# ==========================================
+
+class CustomerProfile(models.Model):
+
+    LOGIN_METHOD_CHOICES = [
+        ("email", "Email"),
+        ("google", "Google"),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="customer_profile"
+    )
+
+    display_name = models.CharField(max_length=150, blank=True)
+
+    phone = models.CharField(max_length=15, blank=True)
+
+    login_method = models.CharField(
+        max_length=20,
+        choices=LOGIN_METHOD_CHOICES,
+        default="email"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.display_name or self.user.email or self.user.username
+
+
+# ==========================================
+# CUSTOMER ADDRESS MODEL
+# ==========================================
+
+class CustomerAddress(models.Model):
+
+    customer = models.ForeignKey(
+        CustomerProfile,
+        on_delete=models.CASCADE,
+        related_name="addresses"
+    )
+
+    full_name = models.CharField(max_length=150)
+
+    phone = models.CharField(max_length=15)
+
+    address = models.TextField()
+
+    city = models.CharField(max_length=100)
+
+    state = models.CharField(max_length=100)
+
+    pincode = models.CharField(max_length=6)
+
+    is_default = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.full_name} - {self.city}"
+
+
+# ==========================================
 # ORDER MODEL
-# Customer ke order ki details save karega
 # ==========================================
 
 class Order(models.Model):
@@ -109,6 +157,15 @@ class Order(models.Model):
         unique=True
     )
 
+    # Link order with customer account
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="twamev_orders"
+    )
+
     customer_name = models.CharField(max_length=150)
 
     phone = models.CharField(max_length=15)
@@ -137,10 +194,7 @@ class Order(models.Model):
         default=0
     )
 
-    coupon_code = models.CharField(
-        max_length=30,
-        blank=True
-    )
+    coupon_code = models.CharField(max_length=30, blank=True)
 
     delivery_charge = models.DecimalField(
         max_digits=10,
@@ -183,7 +237,6 @@ class Order(models.Model):
 
 # ==========================================
 # ORDER ITEM MODEL
-# Order mein kaun se products hain
 # ==========================================
 
 class OrderItem(models.Model):
@@ -203,10 +256,7 @@ class OrderItem(models.Model):
 
     product_name = models.CharField(max_length=200)
 
-    sku = models.CharField(
-        max_length=40,
-        blank=True
-    )
+    sku = models.CharField(max_length=40, blank=True)
 
     price = models.DecimalField(
         max_digits=10,
@@ -225,7 +275,6 @@ class OrderItem(models.Model):
 
 # ==========================================
 # CONTACT MESSAGE MODEL
-# Website ke contact form ki enquiries
 # ==========================================
 
 class ContactMessage(models.Model):

@@ -1,6 +1,13 @@
 
 from django.contrib import admin
-from .models import Product, Order, OrderItem
+from .models import (
+    Product,
+    Order,
+    OrderItem,
+    ContactMessage,
+    CustomerProfile,
+    CustomerAddress,
+)
 
 
 # =====================================
@@ -33,15 +40,100 @@ class ProductAdmin(admin.ModelAdmin):
 
 
 # =====================================
-# ORDER ITEMS
-# Ek order ke andar ke products
+# CUSTOMER ADDRESS ADMIN
+# Customer ke saved addresses
+# =====================================
+
+@admin.register(CustomerAddress)
+class CustomerAddressAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "full_name",
+        "customer",
+        "phone",
+        "city",
+        "state",
+        "pincode",
+        "is_default",
+    )
+
+    list_filter = (
+        "city",
+        "state",
+        "is_default",
+    )
+
+    search_fields = (
+        "full_name",
+        "phone",
+        "customer__display_name",
+        "customer__user__email",
+        "city",
+        "pincode",
+    )
+
+
+# =====================================
+# CUSTOMER PROFILE ADMIN
+# Customer accounts manage karne ke liye
+# =====================================
+
+class CustomerAddressInline(admin.TabularInline):
+
+    model = CustomerAddress
+    extra = 0
+
+
+@admin.register(CustomerProfile)
+class CustomerProfileAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "display_name",
+        "get_email",
+        "phone",
+        "login_method",
+        "created_at",
+    )
+
+    list_filter = (
+        "login_method",
+        "created_at",
+    )
+
+    search_fields = (
+        "display_name",
+        "phone",
+        "user__email",
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+    inlines = [CustomerAddressInline]
+
+    @admin.display(description="Email")
+    def get_email(self, obj):
+        return obj.user.email
+
+
+# =====================================
+# ORDER ITEMS INLINE
 # =====================================
 
 class OrderItemInline(admin.TabularInline):
 
     model = OrderItem
     extra = 0
-    readonly_fields = ("product_name", "sku", "price", "quantity")
+
+    readonly_fields = (
+        "product_name",
+        "sku",
+        "price",
+        "quantity",
+    )
+
     can_delete = False
 
 
@@ -56,6 +148,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_display = (
         "order_number",
         "customer_name",
+        "user",
         "phone",
         "total_amount",
         "payment_method",
@@ -76,11 +169,18 @@ class OrderAdmin(admin.ModelAdmin):
         "customer_name",
         "phone",
         "email",
+        "user__email",
     )
 
-    list_editable = ("status", "payment_status")
+    list_editable = (
+        "status",
+        "payment_status",
+    )
 
-    readonly_fields = ("order_number", "created_at")
+    readonly_fields = (
+        "order_number",
+        "created_at",
+    )
 
     inlines = [OrderItemInline]
 
@@ -107,12 +207,13 @@ class OrderItemAdmin(admin.ModelAdmin):
     )
 
 
-
-from .models import ContactMessage
-
+# =====================================
+# CONTACT MESSAGE ADMIN
+# =====================================
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
+
     list_display = (
         "name",
         "email",
@@ -122,7 +223,10 @@ class ContactMessageAdmin(admin.ModelAdmin):
         "created_at",
     )
 
-    list_filter = ("is_resolved", "created_at")
+    list_filter = (
+        "is_resolved",
+        "created_at",
+    )
 
     search_fields = (
         "name",
