@@ -115,32 +115,134 @@
 <button class="nav-link px-3.5 py-2 rounded-lg text-sm font-semibold text-stone-700 hover:text-maroon hover:bg-gold/15 transition" data-nav="about" onclick="navigateTo('about')">About Us</button>
 <button class="nav-link px-3.5 py-2 rounded-lg text-sm font-semibold text-stone-700 hover:text-maroon hover:bg-gold/15 transition" data-nav="contact" onclick="navigateTo('contact')">Contact Us</button>
 </nav>
-<!-- Search Bar + Cart + Mobile Toggle -->
+
 <div class="flex items-center gap-2 sm:gap-3 flex-1 lg:flex-initial justify-end">
-<!-- Live Product Search Bar -->
-<div class="relative hidden sm:block w-full max-w-xs">
-<input class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-gold/40 rounded-full focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/15 transition text-stone-800 placeholder-stone-400" id="navbarSearchInput" oninput="handleGlobalSearch(this.value)" onkeydown="if(event.key === 'Enter') { navigateTo('shop'); }" placeholder="Search camphor, brass diya, kits..." type="text"/>
-<i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
-<button class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-maroon text-xs" id="clearNavSearchBtn" onclick="handleGlobalSearch('')">
-<i class="fa-solid fa-xmark"></i>
-</button>
+
+    <!-- Live Product Search Bar -->
+    <div class="relative hidden sm:block w-full max-w-xs">
+        <input class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-gold/40 rounded-full focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/15 transition text-stone-800 placeholder-stone-400"
+            id="navbarSearchInput"
+            oninput="handleGlobalSearch(this.value)"
+            onkeydown="if(event.key === 'Enter') { navigateTo('shop'); }"
+            placeholder="Search camphor, brass diya, kits..."
+            type="text"/>
+
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+
+        <button class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-maroon text-xs"
+            id="clearNavSearchBtn"
+            onclick="handleGlobalSearch('')">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- Shopping Cart -->
+    <button aria-label="Shopping Cart"
+        class="relative inline-flex items-center gap-2 bg-maroon hover:bg-maroon-dark text-white px-4 py-2.5 rounded-full text-sm font-semibold transition shadow-sm hover:shadow"
+        onclick="navigateTo('cart')">
+
+        <i class="fa-solid fa-bag-shopping text-gold-light"></i>
+        <span class="hidden sm:inline">Cart</span>
+        <span class="bg-saffron text-white text-xs font-bold min-w-[22px] h-[22px] px-1.5 rounded-full flex items-center justify-center shadow"
+            id="headerCartCount">0</span>
+    </button>
+
+    <!-- Login / My Account -->
+    
+
+<!-- Login / My Account -->
+{% if user.is_authenticated %}
+
+<div class="relative group">
+
+    <button
+        type="button"
+        class="inline-flex items-center gap-2 bg-white hover:bg-gold/10 border border-gold/40 text-maroon px-3 sm:px-4 py-2.5 rounded-full text-sm font-semibold transition shadow-sm">
+
+        <i class="fa-solid fa-circle-user text-lg text-saffron"></i>
+
+        <span class="max-w-[100px] truncate">
+            {{ user.first_name|default:user.email }}
+        </span>
+
+        <i class="fa-solid fa-chevron-down text-[10px] transition-transform group-hover:rotate-180"></i>
+    </button>
+
+    <!-- Account Dropdown -->
+    <div class="absolute right-0 top-full pt-3 w-64 hidden group-hover:block group-focus-within:block z-50">
+
+        <div class="bg-white rounded-2xl border border-gold/30 shadow-xl overflow-hidden">
+
+            <div class="px-4 py-4 bg-[#FAF6F0] border-b border-gold/20">
+                <p class="text-sm font-bold text-maroon">
+                    {{ user.get_full_name|default:user.first_name|default:"Twamev User" }}
+                </p>
+                <p class="text-xs text-stone-500 mt-1 break-all">
+                    {{ user.email }}
+                </p>
+                <p class="text-[10px] text-saffron font-semibold mt-2 uppercase tracking-wider">
+                    Twamev Member
+                </p>
+            </div>
+
+            <div class="p-2">
+
+                <a href="{% url 'dashboard' %}"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-stone-700 hover:bg-gold/10 hover:text-maroon transition">
+                    <i class="fa-solid fa-gauge-high w-5 text-saffron"></i>
+                    My Dashboard
+                </a>
+
+                <a href="{% url 'dashboard' %}"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-stone-700 hover:bg-gold/10 hover:text-maroon transition">
+                    <i class="fa-solid fa-box-open w-5 text-saffron"></i>
+                    My Orders
+                </a>
+
+                <a href="{% url 'dashboard' %}"
+                   class="flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-stone-700 hover:bg-gold/10 hover:text-maroon transition">
+                    <i class="fa-solid fa-user-pen w-5 text-saffron"></i>
+                    My Profile
+                </a>
+
+                <div class="border-t border-gold/20 my-2"></div>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm text-red-700 hover:bg-red-50 transition">
+                        <i class="fa-solid fa-right-from-bracket w-5"></i>
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
 </div>
-<!-- Guest Badge (Explicitly no login/register required as requested) -->
-<!-- <div class="hidden xl:flex items-center gap-1.5 text-xs bg-saffron/10 text-saffron-deep border border-saffron/25 px-3 py-1.5 rounded-full font-medium" title="Instant Guest Checkout — No account creation needed">
-<i class="fa-solid fa-user-check"></i>
-<span>Guest Shopping</span>
-</div> -->
-<!-- Shopping Cart Button with Live Badge -->
-<button aria-label="Shopping Cart" class="relative inline-flex items-center gap-2 bg-maroon hover:bg-maroon-dark text-white px-4 py-2.5 rounded-full text-sm font-semibold transition shadow-sm hover:shadow" onclick="navigateTo('cart')">
-<i class="fa-solid fa-bag-shopping text-gold-light"></i>
-<span class="hidden sm:inline"> Cart</span>
-<span class="bg-saffron text-white text-xs font-bold min-w-[22px] h-[22px] px-1.5 rounded-full flex items-center justify-center shadow" id="headerCartCount">0</span>
-</button>
-<!-- Mobile Hamburger Button -->
-<button aria-label="Open Menu" class="lg:hidden p-2.5 rounded-xl bg-white border border-gold/40 text-maroon hover:bg-gold/10 focus:outline-none" onclick="toggleMobileMenu()">
-<i class="fa-solid fa-bars text-lg" id="mobileMenuIcon"></i>
-</button>
+
+{% else %}
+
+<a href="{% url 'login' %}"
+   class="inline-flex items-center gap-2 bg-white hover:bg-gold/10 border border-gold/40 text-maroon px-4 py-2.5 rounded-full text-sm font-semibold transition shadow-sm">
+    <i class="fa-solid fa-user text-saffron"></i>
+    Login
+</a>
+
+{% endif %}
+
+  
+
+    <!-- Mobile Hamburger -->
+    <button aria-label="Open Menu"
+        class="lg:hidden p-2.5 rounded-xl bg-white border border-gold/40 text-maroon hover:bg-gold/10 focus:outline-none"
+        onclick="toggleMobileMenu()">
+        <i class="fa-solid fa-bars text-lg" id="mobileMenuIcon"></i>
+    </button>
+
 </div>
+</div>
+
 </div>
 <!-- Mobile Search & Collapsible Menu -->
 <div class="hidden lg:hidden pb-4 pt-2 border-t border-gold/20 space-y-3" id="mobileMenuDrawer">
@@ -697,7 +799,7 @@
 <p class="text-[11px] text-stone-500">Inclusive of all GST &amp; eco-sanctified packaging</p>
 </div>
 <button class="w-full py-4 rounded-full bg-saffron hover:bg-saffron-deep text-white font-bold text-sm shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2" onclick="navigateTo('checkout')">
-<span>Proceed to Guest Checkout</span>
+<span>Proceed to Checkout</span>
 <i class="fa-solid fa-lock text-xs"></i>
 </button>
 </div>
@@ -1288,39 +1390,74 @@ const PRODUCTS_DATA = JSON.parse(
             updateActiveNavHighlight('home');
         };
 
-        // 5. NAVIGATION / MULTI-PAGE ROUTER
-        function navigateTo(viewName) {
-            if (viewName === 'contact') { window.location.href = '/contact/'; return; }
-            if (viewName === 'order-confirmation') { window.location.href = '/order-confirmation/'; return; }
-            const allViews = document.querySelectorAll('.page-view');
-            allViews.forEach(v => v.classList.add('hidden'));
+        
+// 5. NAVIGATION / MULTI-PAGE ROUTER
+function navigateTo(viewName) {
 
-            const targetView = document.getElementById(`view-${viewName}`);
-            if (targetView) {
-                targetView.classList.remove('hidden');
-            }
+    // Require login before opening checkout
+    const isUserLoggedIn = JSON.parse("{{ user.is_authenticated|yesno:'true,false' }}");
 
-            updateActiveNavHighlight(viewName);
+    if (viewName === 'checkout' && !isUserLoggedIn) {
+        const returnUrl = '/?continue_checkout=1';
 
-            if (viewName === 'cart') {
-                updateCartUI();
-            } else if (viewName === 'checkout') {
-                if (cart.length === 0) {
-                    showToast('Your Kalash cart is empty. Please add pooja items first.', 'warning');
-                    navigateTo('shop');
-                    return;
-                }
-                renderCheckoutSummary();
-            } else if (viewName === 'shop') {
-                renderShopProducts();
-            }
+        window.location.href =
+            '/login/?next=' + encodeURIComponent(returnUrl);
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+    }
+
+    if (viewName === 'contact') {
+        window.location.href = '/contact/';
+        return;
+    }
+
+    if (viewName === 'order-confirmation') {
+        window.location.href = '/order-confirmation/';
+        return;
+    }
+
+    const allViews = document.querySelectorAll('.page-view');
+    allViews.forEach(v => v.classList.add('hidden'));
+
+    const targetView = document.getElementById(`view-${viewName}`);
+
+    if (targetView) {
+        targetView.classList.remove('hidden');
+    }
+
+    updateActiveNavHighlight(viewName);
+
+    if (viewName === 'cart') {
+        updateCartUI();
+
+    } else if (viewName === 'checkout') {
+
+        if (cart.length === 0) {
+            showToast(
+                'Your Kalash cart is empty. Please add pooja items first.',
+                'warning'
+            );
+
+            navigateTo('shop');
+            return;
         }
+
+        renderCheckoutSummary();
+
+    } else if (viewName === 'shop') {
+        renderShopProducts();
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
 
         function updateActiveNavHighlight(viewName) {
             document.querySelectorAll('.nav-link').forEach(btn => {
                 const navTarget = btn.getAttribute('data-nav');
+
                 if (navTarget === viewName) {
                     btn.classList.add('bg-gold/20', 'text-maroon', 'font-bold');
                     btn.classList.remove('text-stone-700');
@@ -2141,6 +2278,18 @@ const PRODUCTS_DATA = JSON.parse(
                 showToast('Please check the highlighted delivery fields.', 'warning');
                 return;
             }
+            // Require login before placing an order
+const isUserLoggedIn = '{{ user.is_authenticated|yesno:"true,false" }}' === 'true';
+
+if (!isUserLoggedIn) {
+    // Cart localStorage mein safe rahega
+    const checkoutUrl = window.location.pathname + window.location.search;
+
+    window.location.href =
+        "/login/?next=" + encodeURIComponent(checkoutUrl);
+
+    return;
+}
 
             const totals = calculateCartTotals();
             const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
@@ -2534,6 +2683,25 @@ const PRODUCTS_DATA = JSON.parse(
                 }
             }, 3500);
         }
+
+
+// Restore checkout after successful login
+(function () {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('continue_checkout') === '1') {
+        params.delete('continue_checkout');
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname + window.location.hash
+        );
+
+        navigateTo('checkout');
+    }
+})();
+
     </script>
 </body>
 </html>

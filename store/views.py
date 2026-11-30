@@ -74,7 +74,25 @@ def home(request):
 @require_POST
 
 def create_order(request):
-    # 1. JSON data read karo
+
+    # 1. Login verification
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Please login before placing an order.",
+                "login_required": True
+            },
+            status=401
+        )
+
+    if request.method != "POST":
+        return JsonResponse(
+            {"error": "Only POST requests are allowed."},
+            status=405
+        )
+
+    # 2. JSON data read karo
     try:
         data = json.loads(request.body)
     except (JSONDecodeError, UnicodeDecodeError):
@@ -99,7 +117,7 @@ def create_order(request):
             status=400
         )
 
-    # 2. Customer details
+    # 3. Customer details
     name = str(customer.get("full_name", "")).strip()
     phone = str(customer.get("phone", "")).strip()
     email = str(customer.get("email", "")).strip()
@@ -121,12 +139,12 @@ def create_order(request):
         )
 
     if email and (
-    "@" not in email or "." not in email.split("@")[-1]
-):
+        "@" not in email or "." not in email.split("@")[-1]
+    ):
         return JsonResponse(
-        {"error": "Please enter a valid email address."},
-        status=400
-    )
+            {"error": "Please enter a valid email address."},
+            status=400
+        )
 
     if len(address) < 8 or not city or not state:
         return JsonResponse(
@@ -140,7 +158,7 @@ def create_order(request):
             status=400
         )
 
-    # 3. Cart validate karo aur duplicate products combine karo
+    # 4. Cart validation
     if not isinstance(items, list) or not items or len(items) > 100:
         return JsonResponse(
             {"error": "Cart is empty or contains too many items."},
@@ -189,16 +207,15 @@ def create_order(request):
             status=400
         )
 
-    # 4. Order aur stock ko ek transaction mein save karo
+    # 5. Order and stock transaction
     try:
         with transaction.atomic():
 
             order_items = []
             subtotal = Decimal("0.00")
 
-            # Products ko ID ke order mein lock karo
-            # Taaki simultaneous orders stock ko oversell na karein.
             for product_id in sorted(quantities):
+
                 product = (
                     Product.objects
                     .select_for_update()
@@ -207,7 +224,6 @@ def create_order(request):
 
                 quantity = quantities[product_id]
 
-                # Latest database stock check
                 if product.stock < quantity:
                     return JsonResponse(
                         {
@@ -229,7 +245,7 @@ def create_order(request):
                     "quantity": quantity,
                 })
 
-            # 5. Coupon calculate karo
+            # 6. Coupon calculation
             coupon_code = str(
                 pricing.get("coupon_code") or ""
             ).strip().upper()
@@ -261,10 +277,11 @@ def create_order(request):
 
             total_amount = after_discount + delivery_charge
 
-            # 6. Main order save karo
+            # 7. Save main order with logged-in user
             order_number = "TWM-" + uuid.uuid4().hex[:10].upper()
 
             order = Order.objects.create(
+                user=request.user,
                 order_number=order_number,
                 customer_name=name,
                 phone=phone,
@@ -284,8 +301,9 @@ def create_order(request):
                 status="Pending",
             )
 
-            # 7. Order items save karo aur stock deduct karo
+            # 8. Save order items and deduct stock
             for item in order_items:
+
                 OrderItem.objects.create(
                     order=order,
                     product=item["product"],
@@ -312,7 +330,7 @@ def create_order(request):
             status=500
         )
 
-    # 8. Frontend ko success response
+    # 9. Success response
     return JsonResponse(
         {
             "success": True,

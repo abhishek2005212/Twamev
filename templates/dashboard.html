@@ -1,0 +1,479 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account | Twamev</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+    --cream:#FAF6F0;
+    --white:#FFFFFF;
+    --maroon:#571D2B;
+    --gold:#C5A059;
+    --text:#2A1810;
+    --muted:#887A70;
+    --border:#EDE4D9;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text)}
+a{text-decoration:none;color:inherit}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+    width:255px;background:var(--maroon);color:white;
+    padding:35px 22px;display:flex;flex-direction:column;flex-shrink:0
+}
+.logo{font-family:'Cormorant Garamond',serif;font-size:37px;color:#E4C68B;letter-spacing:3px;text-align:center}
+.logo-sub{text-align:center;font-size:9px;letter-spacing:4px;color:#D7BDA0;margin-top:-3px}
+.side-label{color:#C9AFA9;font-size:10px;letter-spacing:2px;margin:55px 0 15px 12px}
+.nav-link{
+    display:flex;align-items:center;gap:13px;padding:14px 15px;
+    margin-bottom:7px;border-radius:8px;color:#E8DAD6;font-size:13px;transition:.3s
+}
+.nav-link i{width:18px;text-align:center}
+.nav-link:hover,.nav-link.active{background:rgba(255,255,255,.12);color:#E4C68B}
+.sidebar-bottom{margin-top:auto}
+.back-link{display:block;color:#D9C3BD;padding:14px;font-size:12px}
+
+/* MAIN */
+.main{flex:1;min-width:0;padding:35px 5%}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:25px;border-bottom:1px solid var(--border)}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.top-right{display:flex;align-items:center;gap:12px;font-size:12px}
+.avatar{width:38px;height:38px;background:var(--maroon);color:#E4C68B;border-radius:50%;display:grid;place-items:center;font-family:'Cormorant Garamond',serif;font-size:20px}
+
+/* WELCOME */
+.welcome{margin:40px 0 32px}
+.welcome small{color:var(--gold);letter-spacing:3px;font-size:10px;font-weight:700}
+.welcome h1{font-family:'Cormorant Garamond',serif;font-size:clamp(35px,5vw,48px);font-weight:600;margin:9px 0}
+.welcome p{font-size:13px;color:var(--muted)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:35px}
+.stat-card{background:white;border:1px solid var(--border);border-radius:12px;padding:23px}
+.stat-icon{width:40px;height:40px;border-radius:9px;background:#F6EEE2;color:var(--maroon);display:grid;place-items:center;margin-bottom:20px}
+.stat-card h2{font-family:'Cormorant Garamond',serif;font-size:30px}
+.stat-card p{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* CONTENT */
+.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:25px;margin-bottom:20px;min-width:0}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.panel-heading h3{font-family:'Cormorant Garamond',serif;font-size:25px}
+.profile-row{padding:14px 0;border-bottom:1px solid var(--border)}
+.profile-row:last-child{border:none}
+.profile-row small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.profile-row strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}
+
+/* ORDER CARDS */
+.order-card{border:1px solid var(--border);border-radius:10px;padding:17px;margin-bottom:15px}
+.order-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.order-number{font-size:13px;font-weight:700;color:var(--maroon)}
+.order-date{font-size:10px;color:var(--muted);margin-top:5px}
+.order-amount{text-align:right;font-size:15px;font-weight:700}
+.order-payment{font-size:10px;color:var(--muted);margin-top:5px}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#F6EEE2;color:var(--maroon);margin-top:12px}
+.status-delivered{background:#E8F4E8;color:#28643A}
+.status-cancelled{background:#FCE8E8;color:#A12C2C}
+.order-products{border-top:1px solid var(--border);margin-top:14px;padding-top:13px}
+.product-line{font-size:11px;color:var(--muted);padding:7px 0;display:flex;justify-content:space-between;gap:10px}
+.product-line strong{color:var(--text);font-weight:600}
+.track-title{font-size:11px;font-weight:700;margin:16px 0 10px}
+.tracking{display:flex;align-items:center;gap:4px;margin:10px 0 5px}
+.track-step{height:5px;flex:1;background:#EDE4D9;border-radius:10px}
+.track-step.done{background:var(--gold)}
+.track-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);gap:3px}
+.empty-orders{text-align:center;padding:35px 10px}
+.empty-orders i{font-size:35px;color:#D6C5AD;margin-bottom:15px}
+.empty-orders h4{font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:7px}
+.empty-orders p{color:var(--muted);font-size:12px;margin-bottom:20px}
+.shop-btn{display:inline-block;background:var(--maroon);color:white;padding:12px 24px;border-radius:5px;font-size:11px;letter-spacing:1px}
+
+/* ORDER DETAILS */
+.order-details-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.order-info-box{background:#FAF6F0;border-radius:8px;padding:13px;min-width:0}
+.order-info-box h4{font-size:11px;color:var(--maroon);margin-bottom:10px}
+.order-info-box p{font-size:11px;color:var(--muted);line-height:1.8;overflow-wrap:anywhere}
+.order-info-box p strong{color:var(--text);font-weight:600}
+.billing-row{display:flex;justify-content:space-between;gap:12px;font-size:11px;padding:7px 0;color:var(--muted);border-bottom:1px solid var(--border)}
+.billing-row strong{color:var(--text)}
+.billing-total{font-size:14px;color:var(--maroon);font-weight:700;border-bottom:0;padding-top:12px}
+
+/* MOBILE */
+.mobile-menu{display:none;border:none;background:var(--maroon);color:white;padding:10px 13px;border-radius:5px;cursor:pointer}
+@media(max-width:900px){
+    .sidebar{width:215px}
+    .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+    .sidebar{position:fixed;left:-260px;top:0;bottom:0;z-index:10;transition:.3s;width:250px}
+    .sidebar.show{left:0}
+    .main{padding:22px 17px}
+    .mobile-menu{display:block}
+    .stats{grid-template-columns:1fr;gap:12px}
+    .stat-card{padding:17px}
+    .stat-icon{margin-bottom:10px}
+    .welcome{margin-top:30px}
+    .panel{padding:17px}
+}
+@media(max-width:500px){
+    .order-details-grid{grid-template-columns:1fr}
+    .track-labels{font-size:8px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div>
+        <div class="logo">TWAMEV</div>
+        <div class="logo-sub">THE ART OF DEVOTION</div>
+    </div>
+
+    <div class="side-label">MY ACCOUNT</div>
+
+    <a href="#overview" class="nav-link active">
+        <i class="fa-solid fa-border-all"></i> Overview
+    </a>
+    <a href="#orders" class="nav-link">
+        <i class="fa-solid fa-box"></i> My Orders
+    </a>
+    <a href="#profile" class="nav-link">
+        <i class="fa-regular fa-user"></i> My Profile
+    </a>
+    <a href="#address" class="nav-link">
+        <i class="fa-solid fa-location-dot"></i> My Address
+    </a>
+
+    <div class="sidebar-bottom">
+        <a href="/" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Shopping
+        </a>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="nav-link" style="width:100%;border:0;background:transparent;cursor:pointer;text-align:left">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div style="display:flex;align-items:center;gap:14px">
+            <button class="mobile-menu" onclick="toggleMenu()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="breadcrumb">Home / My Account</div>
+        </div>
+
+        <div class="top-right">
+            <span>{{ user.first_name|default:user.username }}</span>
+            <div class="avatar">
+                {{ user.first_name|default:user.username|slice:":1"|upper }}
+            </div>
+        </div>
+    </div>
+
+    <!-- WELCOME -->
+    <section class="welcome" id="overview">
+        <small>WELCOME TO TWAMEV</small>
+        <h1>Namaste, {{ user.first_name|default:user.username }}.</h1>
+        <p>Your personal space to manage your orders and account.</p>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-box-open"></i></div>
+            <h2>{{ total_orders }}</h2>
+            <p>Total Orders</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-truck-fast"></i></div>
+            <h2>{{ active_orders }}</h2>
+            <p>Active Orders</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-heart"></i></div>
+            <h2>{{ delivered_orders }}</h2>
+            <p>Delivered Orders</p>
+        </div>
+
+    </section>
+
+    <!-- CONTENT -->
+    <section class="content-grid">
+
+        <!-- MY ORDERS -->
+        <div class="panel" id="orders">
+
+            <div class="panel-heading">
+                <h3>My Orders</h3>
+                <span style="font-size:11px;color:var(--muted)">
+                    {{ total_orders }} orders
+                </span>
+            </div>
+
+            {% for order in orders %}
+
+            <div class="order-card">
+
+                <!-- ORDER HEADER -->
+                <div class="order-top">
+                    <div>
+                        <div class="order-number">{{ order.order_number }}</div>
+                        <div class="order-date">
+                            Ordered on: {{ order.created_at|date:"d M Y, h:i A" }}
+                        </div>
+                    </div>
+
+                    <div class="order-amount">
+                        ₹{{ order.total_amount|floatformat:2 }}
+                        <div class="order-payment">
+                            {{ order.get_payment_status_display }}
+                            · {{ order.get_payment_method_display }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ORDER STATUS -->
+                <span class="status {% if order.status == 'Delivered' %}status-delivered{% elif order.status == 'Cancelled' %}status-cancelled{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+
+                <!-- PRODUCTS -->
+                <div class="order-products">
+                    <h4 style="font-size:12px;margin-bottom:10px;color:var(--maroon)">
+                        ORDERED PRODUCTS
+                    </h4>
+
+                    {% for item in order.items.all %}
+                    <div class="product-line">
+                        <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                        <strong>₹{{ item.line_total|floatformat:2 }}</strong>
+                    </div>
+                    {% empty %}
+                    <p style="font-size:11px;color:var(--muted)">
+                        No product details available.
+                    </p>
+                    {% endfor %}
+                </div>
+
+                <!-- CUSTOMER AND DELIVERY DETAILS -->
+                <div class="order-details-grid">
+
+                    <div class="order-info-box">
+                        <h4><i class="fa-regular fa-user"></i> CUSTOMER DETAILS</h4>
+                        <p>
+                            <strong>Name:</strong> {{ order.customer_name }}<br>
+                            <strong>Phone:</strong> {{ order.phone }}<br>
+                            <strong>Email:</strong> {{ order.email|default:"Not provided" }}
+                        </p>
+                    </div>
+
+                    <div class="order-info-box">
+                        <h4><i class="fa-solid fa-location-dot"></i> DELIVERY ADDRESS</h4>
+                        <p>
+                            {{ order.address }}<br>
+                            {{ order.city }}, {{ order.state }}<br>
+                            PIN: {{ order.pincode }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- BILL SUMMARY -->
+                <div class="order-info-box" style="margin-top:12px">
+                    <h4><i class="fa-solid fa-receipt"></i> PAYMENT & BILL SUMMARY</h4>
+
+                    <div class="billing-row">
+                        <span>Subtotal</span>
+                        <strong>₹{{ order.subtotal|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="billing-row">
+                        <span>Discount</span>
+                        <strong>- ₹{{ order.discount|floatformat:2 }}</strong>
+                    </div>
+
+                    {% if order.coupon_code %}
+                    <div class="billing-row">
+                        <span>Coupon Applied</span>
+                        <strong>{{ order.coupon_code }}</strong>
+                    </div>
+                    {% endif %}
+
+                    <div class="billing-row">
+                        <span>Delivery Charges</span>
+                        <strong>₹{{ order.delivery_charge|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="billing-row billing-total">
+                        <span>Total Amount</span>
+                        <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+                    </div>
+                </div>
+
+                <!-- CUSTOMER NOTE -->
+                {% if order.customer_note %}
+                <div class="order-info-box" style="margin-top:12px">
+                    <h4><i class="fa-regular fa-comment"></i> CUSTOMER NOTE</h4>
+                    <p>{{ order.customer_note }}</p>
+                </div>
+                {% endif %}
+
+                <!-- TRACKING -->
+                {% if order.status != "Cancelled" %}
+
+                <div class="track-title">ORDER TRACKING</div>
+
+                <div class="tracking">
+                    <div class="track-step {% if order.status == 'Pending' or order.status == 'Confirmed' or order.status == 'Packed' or order.status == 'Shipped' or order.status == 'Delivered' %}done{% endif %}"></div>
+
+                    <div class="track-step {% if order.status == 'Confirmed' or order.status == 'Packed' or order.status == 'Shipped' or order.status == 'Delivered' %}done{% endif %}"></div>
+
+                    <div class="track-step {% if order.status == 'Packed' or order.status == 'Shipped' or order.status == 'Delivered' %}done{% endif %}"></div>
+
+                    <div class="track-step {% if order.status == 'Shipped' or order.status == 'Delivered' %}done{% endif %}"></div>
+
+                    <div class="track-step {% if order.status == 'Delivered' %}done{% endif %}"></div>
+                </div>
+
+                <div class="track-labels">
+                    <span>Placed</span>
+                    <span>Confirmed</span>
+                    <span>Packed</span>
+                    <span>Shipped</span>
+                    <span>Delivered</span>
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+
+            <div class="empty-orders">
+                <i class="fa-solid fa-box-open"></i>
+                <h4>Your journey begins here</h4>
+                <p>Your orders will appear here once you shop with us.</p>
+                <a href="/" class="shop-btn">EXPLORE COLLECTION</a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- PROFILE AND ADDRESS -->
+        <div>
+
+            <!-- PROFILE -->
+            <div class="panel" id="profile">
+                <div class="panel-heading">
+                    <h3>My Profile</h3>
+                </div>
+
+                <div class="profile-row">
+                    <small>FULL NAME</small>
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <small>EMAIL ADDRESS</small>
+                    <strong>{{ user.email|default:"Not available" }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <small>USERNAME</small>
+                    <strong>{{ user.username|default:"Not available" }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <small>PHONE</small>
+                    <strong>{{ profile.phone|default:"Not added" }}</strong>
+                </div>
+            </div>
+
+            <!-- SAVED ADDRESSES -->
+            <div class="panel" id="address">
+                <div class="panel-heading">
+                    <h3>Delivery Address</h3>
+                </div>
+
+                {% for address in addresses %}
+
+                <div class="order-info-box" style="margin-bottom:12px">
+                    <h4>
+                        {{ address.full_name }}
+                        {% if address.is_default %}
+                        · DEFAULT
+                        {% endif %}
+                    </h4>
+
+                    <p>
+                        {{ address.phone }}<br>
+                        {{ address.address }}<br>
+                        {{ address.city }}, {{ address.state }}<br>
+                        PIN: {{ address.pincode }}
+                    </p>
+                </div>
+
+                {% empty %}
+
+                <div class="empty-orders" style="padding:15px 5px">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <h4>Address Book</h4>
+                    <p>No saved addresses yet.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <p style="text-align:center;color:#A99B90;font-size:10px;margin:25px 0">
+        © 2026 TWAMEV. THE ART OF DEVOTION.
+    </p>
+
+</main>
+</div>
+
+<script>
+function toggleMenu(){
+    document.getElementById('sidebar').classList.toggle('show');
+}
+
+document.querySelectorAll('.nav-link[href^="#"]').forEach(link=>{
+    link.addEventListener('click',function(){
+        document.querySelectorAll('.nav-link').forEach(item=>{
+            item.classList.remove('active');
+        });
+        this.classList.add('active');
+        document.getElementById('sidebar').classList.remove('show');
+    });
+});
+</script>
+
+</body>
+</html>

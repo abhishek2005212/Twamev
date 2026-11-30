@@ -1,0 +1,316 @@
+
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Twamev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #FAF6F0;
+            color: #2A1810;
+            min-height: 100vh;
+        }
+
+        .background-page {
+            min-height: 100vh;
+            filter: blur(5px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(42, 24, 16, 0.42);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #FFFCF7;
+            border: 1px solid #D7BD86;
+            border-radius: 18px;
+            padding: 38px 34px;
+            box-shadow: 0 20px 70px rgba(0,0,0,0.25);
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 20px;
+            top: 16px;
+            text-decoration: none;
+            font-size: 25px;
+            color: #71300F;
+        }
+
+        .brand {
+            text-align: center;
+            color: #8E2940;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 35px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #987B61;
+            margin-top: 4px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 30px;
+            text-align: center;
+            margin: 27px 0 7px;
+        }
+
+        .description {
+            text-align: center;
+            color: #806C5A;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #E2D5C3;
+            border-radius: 8px;
+            background: #FAF6F0;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            color: #2A1810;
+        }
+
+        input:focus {
+            border-color: #A77B42;
+            box-shadow: 0 0 0 3px rgba(197,160,89,0.12);
+        }
+
+        .forgot {
+            display: block;
+            text-align: right;
+            font-size: 12px;
+            color: #8E2940;
+            text-decoration: none;
+            margin: -5px 0 20px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #71300F;
+            color: white;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #8E2940;
+        }
+
+        .google-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0;
+            color: #987B61;
+            font-size: 11px;
+        }
+
+        .google-divider::before,
+        .google-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #E2D5C3;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #E2D5C3;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #333333;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+        }
+
+        .google-btn:hover {
+            background: #F8F3EC;
+            border-color: #C5A059;
+        }
+
+        .google-icon {
+            width: 19px;
+            height: 19px;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 23px;
+            font-size: 12px;
+            color: #806C5A;
+        }
+
+        .register-link a {
+            color: #8E2940;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .messages {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #F8E6E3;
+            border-radius: 7px;
+            color: #8E2940;
+            font-size: 12px;
+        }
+
+        @media(max-width: 480px) {
+            .login-card {
+                padding: 34px 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Blurred Website Background -->
+    <div class="background-page">
+        <iframe
+            src="{% url 'home' %}"
+            title="Twamev Homepage"
+            style="width:100%;height:100vh;border:0;overflow:hidden;">
+        </iframe>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="login-overlay">
+        <div class="login-card">
+
+            <a href="{{ next|default:'/' }}" class="close-btn">&times;</a>
+
+            <div class="brand">TWAMEV</div>
+            <div class="subtitle">Tradition Meets Elegance</div>
+
+            <h2>Welcome Back</h2>
+            <p class="description">
+                Sign in to continue your journey with us.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="messages">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Email / Password Login -->
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required>
+                </div>
+
+                <a href="#" class="forgot">Forgot Password?</a>
+
+                <button type="submit" class="login-btn">
+                    LOGIN TO ACCOUNT
+                </button>
+            </form>
+
+            <!-- Google Login -->
+            <div class="google-divider">OR CONTINUE WITH</div>
+
+            <a href="{% provider_login_url 'google' next=next %}"
+               class="google-btn">
+
+                <svg class="google-icon" viewBox="0 0 48 48">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.71 7.18l7.2 5.59c4.21-3.89 7.55-9.61 7.55-17.24z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-6.21l-7.2-5.59c-2 1.34-4.55 2.13-8.7 2.13-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+
+                Continue with Google
+            </a>
+
+            <!-- Register -->
+            <div class="register-link">
+                Don't have an account?
+                <a href="{% url 'register' %}?next={{ next|urlencode }}">Create Account</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Twamev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #FAF6F0;
+            color: #2A1810;
+            min-height: 100vh;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .background iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: blur(6px);
+            transform: scale(1.02);
+            pointer-events: none;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(42, 24, 16, 0.48);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+            z-index: 2;
+        }
+
+        .register-card {
+            background: #FFFCF7;
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+            border: 1px solid #C5A059;
+            border-radius: 18px;
+            box-shadow: 0 20px 70px rgba(0,0,0,0.25);
+            position: relative;
+            margin: auto;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            color: #71300F;
+            text-decoration: none;
+            font-size: 25px;
+        }
+
+        .brand {
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #8E2940;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #987B61;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 3px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 31px;
+            text-align: center;
+            margin-top: 23px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #806C5A;
+            margin: 5px 0 22px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #E2D5C3;
+            border-radius: 8px;
+            background: #FAF6F0;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            color: #2A1810;
+        }
+
+        input:focus {
+            border-color: #C5A059;
+            box-shadow: 0 0 0 3px rgba(197,160,89,0.12);
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            background: #71300F;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 7px;
+            transition: 0.3s;
+        }
+
+        .register-btn:hover {
+            background: #8E2940;
+        }
+
+        .login-link {
+            text-align: center;
+            font-size: 12px;
+            color: #806C5A;
+            margin-top: 20px;
+        }
+
+        .login-link a {
+            color: #8E2940;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .messages {
+            background: #F8E6E3;
+            color: #8E2940;
+            padding: 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 480px) {
+            .register-card {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background">
+        <iframe src="{% url 'home' %}" title="Twamev Homepage"></iframe>
+    </div>
+
+    <div class="overlay">
+        <div class="register-card">
+
+            <a href="{% url 'home' %}" class="close">&times;</a>
+
+            <div class="brand">TWAMEV</div>
+            <div class="tagline">Tradition Meets Elegance</div>
+
+            <h2>Create Account</h2>
+            <p class="subtitle">Join the Twamev family today.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="messages">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'register' %}">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name"
+                           placeholder="Enter your full name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email"
+                           placeholder="Enter your email"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password"
+                           placeholder="Create a password"
+                           minlength="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password"
+                           placeholder="Confirm your password"
+                           minlength="8" required>
+                </div>
+
+                <button type="submit" class="register-btn">
+                    CREATE MY ACCOUNT
+                </button>
+            </form>
+
+            <div class="login-link">
+                Already have an account?
+                <a href="{% url 'login' %}">Login</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Login | Twamev</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #FAF6F0;
+            color: #2A1810;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 32px;
+            text-align: center;
+            background: #FFFCF7;
+            border: 1px solid #D7BD86;
+            border-radius: 18px;
+            box-shadow: 0 20px 70px #0002;
+        }
+
+        h1 {
+            color: #8E2940;
+            font: 700 38px 'Cormorant Garamond', serif;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            margin: 25px 0 12px;
+            font: 600 29px 'Cormorant Garamond', serif;
+        }
+
+        p {
+            color: #806C5A;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #71300F;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover { background: #8E2940; }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #8E2940;
+            font-size: 12px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>TWAMEV</h1>
+        <p>TRADITION MEETS ELEGANCE</p>
+
+        <h2>Continue with Google</h2>
+        <p>
+            You are about to sign in using your Google account.
+            Continue to access your Twamev account.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">CONTINUE</button>
+        </form>
+
+        <a href="/">Back to Homepage</a>
+    </div>
+</body>
+</html>
