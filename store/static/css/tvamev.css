@@ -4035,3 +4035,35 @@ a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
   outline: none;
 }
+
+/* Floating Circular WhatsApp Button */
+.tv-wa-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #25D366;
+  color: #ffffff !important;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.38);
+  z-index: 999;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
+}
+
+.tv-wa-fab:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 24px rgba(37, 211, 102, 0.48);
+}
+
+@media (max-width: 640px) {
+  .tv-wa-fab {
+    width: 50px;
+    height: 50px;
+    right: 14px;
+    bottom: 16px;
+  }
+}

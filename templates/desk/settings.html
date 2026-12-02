@@ -130,8 +130,52 @@
             </div>
           </div>
 
+          <hr style="border:0; border-top:1px solid var(--dk-border); margin:20px 0;" />
+<h3 style="margin:0 0 12px; font-size:1rem; color:var(--dk-maroon);">Homepage &amp; Storefront Controls</h3>
+
+<div class="dk-form-grid">
+  <div class="dk-field dk-field-full">
+    <label class="dk-check-row">
+      <input type="checkbox" name="show_announcement" {% if settings_obj.show_announcement %}checked{% endif %} />
+      <span>Show Top Announcement Bar on Storefront</span>
+    </label>
+  </div>
+
+  <div class="dk-field dk-field-full">
+    <label for="s-ann">Announcement Bar Text</label>
+    <input id="s-ann" name="announcement_text" type="text" value="{{ settings_obj.announcement_text|default:'' }}" placeholder="Free Delivery on orders above ₹499..." />
+  </div>
+
+  <div class="dk-field dk-field-full">
+    <label for="s-hero-t">Homepage Hero Title</label>
+    <input id="s-hero-t" name="hero_title" type="text" value="{{ settings_obj.hero_title|default:'' }}" />
+  </div>
+
+  <div class="dk-field dk-field-full">
+    <label for="s-hero-s">Homepage Hero Subtitle</label>
+    <textarea id="s-hero-s" name="hero_subtitle" rows="2">{{ settings_obj.hero_subtitle|default:'' }}</textarea>
+  </div>
+
+  <div class="dk-field">
+    <label for="s-free-del">Free Delivery Minimum Order (₹)</label>
+    <input id="s-free-del" name="free_delivery_min_order" type="number" min="0" value="{{ settings_obj.free_delivery_min_order|default:'499' }}" />
+  </div>
+
+  <div class="dk-field" style="justify-content:center;">
+    <label class="dk-check-row" style="margin-top:18px;">
+      <input type="checkbox" name="cod_enabled" {% if settings_obj.cod_enabled %}checked{% endif %} />
+      <span>Enable Cash on Delivery (COD)</span>
+    </label>
+  </div>
+
+  <div class="dk-field dk-field-full">
+    <label for="s-holiday">Holiday / Maintenance Notice (Optional)</label>
+    <input id="s-holiday" name="holiday_notice" type="text" value="{{ settings_obj.holiday_notice|default:'' }}" placeholder="Khali chhodein agar koi notice nahi dikhana" />
+  </div>
+</div>
+
           <button type="submit" class="dk-btn dk-btn-primary dk-btn-block" style="min-height:42px; margin-top:16px;">
-            Save All Settings
+            Save All Changes
           </button>
         </div>
       </div>

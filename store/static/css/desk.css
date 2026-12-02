@@ -520,3 +520,58 @@ a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
   outline: none;
 }
+
+/* Safe Mobile Overflow Fix */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.dk-main {
+  min-width: 0;
+}
+
+.dk-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Recent Orders & Desk Tables Clean Fix */
+.dk-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dk-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dk-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px; /* Columns ko pichakne se rokega, smooth scroll dega */
+}
+
+.dk-table th,
+.dk-table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+  white-space: nowrap; /* Order #, Amount, Status ek line mein rahenge */
+}
+
+.dk-table th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dk-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--dk-border);
+}
+
+.dk-table td {
+  font-size: 0.85rem;
+  border-bottom: 1px solid #f2ebe1;
+}

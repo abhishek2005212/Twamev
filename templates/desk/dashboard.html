@@ -46,6 +46,68 @@
     </div>
   </div>
 
+<!-- Today vs 7-Day Revenue -->
+<div class="dk-grid-2" style="margin-bottom: 16px;">
+  <div class="dk-card">
+    <div style="font-size:0.78rem; color:var(--dk-muted); text-transform:uppercase;">Today's Revenue</div>
+    <div style="font-size:1.6rem; font-weight:700; color:var(--dk-maroon); margin-top:4px;">
+      ₹{{ today_revenue|floatformat:0 }}
+    </div>
+  </div>
+  <div class="dk-card">
+    <div style="font-size:0.78rem; color:var(--dk-muted); text-transform:uppercase;">Last 7 Days Revenue</div>
+    <div style="font-size:1.6rem; font-weight:700; color:var(--dk-success); margin-top:4px;">
+      ₹{{ week_revenue|floatformat:0 }}
+    </div>
+  </div>
+</div>
+
+<!-- Pending UPI & Low Stock Alerts -->
+<div class="dk-grid-2" style="margin-bottom: 16px;">
+  <div class="dk-card">
+    <div class="dk-card-head">
+      <h2>Pending UPI Verification</h2>
+      <a href="{% url 'desk_orders' %}?payment_status=Verification+Pending" class="dk-btn dk-btn-ghost dk-btn-sm">View All</a>
+    </div>
+    {% if pending_upi_orders %}
+      <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px;">
+        {% for o in pending_upi_orders %}
+          <li style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid #f2ebe1; font-size:0.84rem;">
+            <div>
+              <strong>{{ o.order_number }}</strong> — ₹{{ o.total_amount|floatformat:0 }}
+              <div style="font-size:0.74rem; color:var(--dk-muted);">UTR: {{ o.upi_transaction_id|default:"N/A" }}</div>
+            </div>
+            <a href="{% url 'desk_order_detail' o.id %}" class="dk-btn dk-btn-success dk-btn-sm">Verify</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="font-size:0.84rem; color:var(--dk-muted); margin:0;">Koi UPI verification pending nahi hai.</p>
+    {% endif %}
+  </div>
+
+  <div class="dk-card">
+    <div class="dk-card-head">
+      <h2>Low Stock Alert (≤ 5)</h2>
+      <a href="{% url 'desk_products' %}?stock=low" class="dk-btn dk-btn-ghost dk-btn-sm">Manage</a>
+    </div>
+    {% if low_stock_products %}
+      <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px;">
+        {% for p in low_stock_products %}
+          <li style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid #f2ebe1; font-size:0.84rem;">
+            <span><strong>{{ p.name }}</strong></span>
+            <span class="dk-badge {% if p.stock == 0 %}dk-b-danger{% else %}dk-b-pending{% endif %}">
+              {{ p.stock }} left
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="font-size:0.84rem; color:var(--dk-muted); margin:0;">Sabhi products ka stock theek hai.</p>
+    {% endif %}
+  </div>
+</div>
+
   <div class="dk-grid-2">
     <!-- Recent Orders -->
     <div class="dk-card">

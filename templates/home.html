@@ -3,6 +3,19 @@
 {% block title %}{{ store_settings.store_name|default:"Tvamev" }} | Bring Divinity Home — Authentic Pooja Samagri{% endblock %}
 
 {% block content %}
+  <!-- Dynamic Top Announcement Bar & Holiday Notice -->
+  {% if store_settings and store_settings.show_announcement and store_settings.announcement_text %}
+    <div style="background:#5c1a1b; color:#fff8eb; text-align:center; padding:8px 14px; font-size:0.84rem; font-weight:500; letter-spacing:0.01em;">
+      {{ store_settings.announcement_text }}
+    </div>
+  {% endif %}
+
+  {% if store_settings and store_settings.holiday_notice %}
+    <div style="background:#fff3cd; color:#664d03; text-align:center; padding:8px 14px; font-size:0.84rem; border-bottom:1px solid #ffecb5;">
+      {{ store_settings.holiday_notice }}
+    </div>
+  {% endif %}
+
   <!-- ==================================================
        1. ROYAL HERITAGE HERO SECTION (Zero Fake Photos)
        ================================================== -->
@@ -23,11 +36,19 @@
         </div>
 
         <h1 class="tvh-title">
-          Bring Divinity <span>Home.</span>
+          {% if store_settings and store_settings.hero_title %}
+            {{ store_settings.hero_title }}
+          {% else %}
+            Bring Divinity <span>Home.</span>
+          {% endif %}
         </h1>
 
         <p class="tvh-lead">
-          Experience the sanctity of authentic Indian rituals with pure Bhimseni camphor, hand-cast brass diyas, Vedic havan herbs, and complete festive pooja kits delivered fresh to your doorstep.
+          {% if store_settings and store_settings.hero_subtitle %}
+            {{ store_settings.hero_subtitle }}
+          {% else %}
+            Experience the sanctity of authentic Indian rituals with pure Bhimseni camphor, hand-cast brass diyas, Vedic havan herbs, and complete festive pooja kits delivered fresh to your doorstep.
+          {% endif %}
         </p>
 
         <div class="tvh-cta-row">
@@ -50,7 +71,7 @@
             <span>Doorstep Delivery</span>
           </div>
           <div>
-            <strong>COD &amp; UPI</strong>
+            <strong>{% if store_settings and not store_settings.cod_enabled %}UPI Only{% else %}COD &amp; UPI{% endif %}</strong>
             <span>Safe &amp; Fast Checkout</span>
           </div>
         </div>
@@ -60,7 +81,43 @@
       <div class="tvh-showcase-wrap">
         <div class="tvh-showcase-glow" aria-hidden="true"></div>
         <div class="tvh-showcase-card">
-          {% if bestsellers %}
+          {% if featured_products %}
+            {% with feat=featured_products.0 %}
+              <a href="{% if feat.slug %}{% url 'product_detail' feat.slug %}{% else %}{% url 'shop' %}{% endif %}" class="tvh-showcase-media">
+                {% if feat.primary_image %}
+                  <img src="{{ feat.primary_image }}" alt="{{ feat.name }}" />
+                  <div class="tvh-showcase-scrim"></div>
+                {% else %}
+                  <div class="tvh-sacred-art">
+                    <div class="tvh-art-ring">
+                      <svg viewBox="0 0 80 80" width="64" height="64" fill="none" aria-hidden="true">
+                        <path d="M40 10C45 18 50 24 50 31C50 36.8 45.6 41.5 40 41.5C34.4 41.5 30 36.8 30 31C30 24 35 18 40 10Z" fill="#F59E0B"/>
+                        <path d="M40 19C42.8 23.6 45 27.2 45 30.8C45 33.8 42.8 36.2 40 36.2C37.2 36.2 35 33.8 35 30.8C35 27.2 37.2 23.6 40 19Z" fill="#FEF3C7"/>
+                        <path d="M14 48C14 59.5 25.5 67 40 67C54.5 67 66 59.5 66 48H14Z" fill="#C5A059"/>
+                        <path d="M10 48H70" stroke="#F4DCA8" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M26 70H54" stroke="#C5A059" stroke-width="2.5" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                    <span class="tvh-art-om">ॐ</span>
+                  </div>
+                {% endif %}
+
+                <span class="tvh-showcase-tag">Featured Offering</span>
+
+                <div class="tvh-showcase-caption">
+                  <div>
+                    <small>{{ feat.category }}</small>
+                    <h3>{{ feat.name }}</h3>
+                  </div>
+                  <span class="tvh-showcase-price">₹{{ feat.price|floatformat:0 }}</span>
+                </div>
+              </a>
+              <div class="tvh-showcase-foot">
+                <span>&#10003; {{ feat.short_desc|default:"Pure temple-grade quality • Safe packing"|truncatechars:46 }}</span>
+                <a href="{% if feat.slug %}{% url 'product_detail' feat.slug %}{% else %}{% url 'shop' %}{% endif %}">View Inside &rsaquo;</a>
+              </div>
+            {% endwith %}
+          {% elif bestsellers %}
             {% with feat=bestsellers.0 %}
               <a href="{% if feat.slug %}{% url 'product_detail' feat.slug %}{% else %}{% url 'shop' %}{% endif %}" class="tvh-showcase-media">
                 {% if feat.primary_image %}
@@ -197,7 +254,7 @@
       <div class="tvh-pillar-card">
         <div class="tvh-pillar-icon is-green">📦</div>
         <div>
-          <strong>Free Delivery ₹{{ store_settings.free_shipping_threshold|default:"999"|floatformat:0 }}+</strong>
+          <strong>Free Delivery ₹{{ store_settings.free_delivery_min_order|default:store_settings.free_shipping_threshold|default:"499"|floatformat:0 }}+</strong>
           <small>Eco-friendly &amp; tamper-proof</small>
         </div>
       </div>
@@ -321,7 +378,7 @@
         <div class="tvh-promo-box">
           <small>Auspicious Delivery Promise</small>
           <strong>FREE</strong>
-          <p>Express Delivery on orders above ₹{{ store_settings.free_shipping_threshold|default:"999"|floatformat:0 }}</p>
+          <p>Express Delivery on orders above ₹{{ store_settings.free_delivery_min_order|default:store_settings.free_shipping_threshold|default:"499"|floatformat:0 }}</p>
           <div class="tvh-promo-chip">Shuddh • Sealed • Pan-India</div>
         </div>
       </div>
@@ -453,4 +510,4 @@
       </div>
     </div>
   </section>
-{% endblock %}
+{% endblock %}  

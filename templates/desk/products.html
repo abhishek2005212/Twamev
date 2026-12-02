@@ -126,6 +126,10 @@
             <input type="checkbox" name="is_new_arrival" {% if edit_product and edit_product.is_new_arrival %}checked{% endif %} />
             <span>Mark as New Arrival</span>
           </label>
+          <label class="dk-check-row">
+            <input type="checkbox" name="is_featured" {% if edit_product and edit_product.is_featured %}checked{% endif %} />
+            <span>Show in Homepage Featured Offerings</span>
+          </label>
         </div>
       </div>
 
@@ -200,6 +204,10 @@
                       <input type="checkbox" name="is_available" {% if p.is_available %}checked{% endif %} />
                       Live
                     </label>
+                    <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.75rem; color:var(--dk-muted);">
+                      <input type="checkbox" name="is_featured" {% if p.is_featured %}checked{% endif %} />
+                      Featured
+                    </label>
                     <button type="submit" class="dk-btn dk-btn-outline dk-btn-sm">Save</button>
                   </form>
                 </td>
@@ -215,6 +223,7 @@
                     {% endif %}
                     {% if p.is_bestseller %}<span class="dk-badge dk-b-pending">Bestseller</span>{% endif %}
                     {% if p.is_new_arrival %}<span class="dk-badge dk-b-confirmed">New</span>{% endif %}
+                    {% if p.is_featured %}<span class="dk-badge" style="background:#fff4d6; color:#8a5a00;">Featured</span>{% endif %}
                   </div>
                 </td>
 
