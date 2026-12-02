@@ -4025,3 +4025,13 @@ button, input, select, textarea {
     max-width: 100%;
   }
 }
+
+/* Mobile tap blue highlight box hatane ke liye */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+  outline: none;
+}

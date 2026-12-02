@@ -510,3 +510,13 @@ button, input, select, textarea { font-family: inherit; }
   border-color: var(--dk-maroon);
   color: #FFF;
 }
+
+/* Mobile tap blue highlight box hatane ke liye */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+  outline: none;
+}
