@@ -1,0 +1,141 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Coupons &amp; Offers{% endblock %}
+{% block page_title %}Coupons &amp; Discount Codes{% endblock %}
+
+{% block content %}
+  <div class="dk-grid-2">
+    <!-- Left: Existing Coupons -->
+    <div class="dk-card">
+      <div class="dk-card-head">
+        <h2>All Coupon Codes</h2>
+      </div>
+
+      {% if coupons %}
+        <div class="dk-table-wrap">
+          <table class="dk-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Discount</th>
+                <th>Rules &amp; Expiry</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in coupons %}
+                <tr>
+                  <td>
+                    <strong style="color:var(--dk-maroon); letter-spacing:0.04em;">{{ c.code }}</strong>
+                    {% if c.description %}
+                      <div style="font-size:0.74rem; color:var(--dk-muted);">{{ c.description }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <strong>
+                      {% if c.discount_type == "PERCENT" %}
+                        {{ c.discount_value|floatformat:0 }}% OFF
+                      {% else %}
+                        ₹{{ c.discount_value|floatformat:0 }} FLAT
+                      {% endif %}
+                    </strong>
+                    {% if c.max_discount %}
+                      <div style="font-size:0.72rem; color:var(--dk-muted);">Max ₹{{ c.max_discount|floatformat:0 }}</div>
+                    {% endif %}
+                  </td>
+                  <td style="font-size:0.78rem; color:var(--dk-muted);">
+                    Min order: ₹{{ c.min_order_amount|floatformat:0 }}<br />
+                    {% if c.usage_limit %}Limit: {{ c.usage_limit }} uses{% else %}Unlimited uses{% endif %}
+                    {% if c.expires_at %}<br />Exp: {{ c.expires_at|date:"d M Y, h:i A" }}{% endif %}
+                  </td>
+                  <td>
+                    <span class="dk-badge {% if c.is_active %}dk-b-ok{% else %}dk-b-cancelled{% endif %}">
+                      {% if c.is_active %}Active{% else %}Paused{% endif %}
+                    </span>
+                  </td>
+                  <td style="text-align:right; white-space:nowrap;">
+                    <form method="post" action="{% url 'desk_coupon_toggle' c.id %}" style="display:inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="dk-btn dk-btn-ghost dk-btn-sm">
+                        {% if c.is_active %}Pause{% else %}Activate{% endif %}
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'desk_coupon_delete' c.id %}" style="display:inline;" onsubmit="return confirm('Delete coupon {{ c.code }}?');">
+                      {% csrf_token %}
+                      <button type="submit" class="dk-btn dk-btn-danger dk-btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--dk-muted); font-size:0.86rem; margin:0;">No coupons created yet. Add your first festival offer on the right.</p>
+      {% endif %}
+    </div>
+
+    <!-- Right: Create / Update Coupon -->
+    <div class="dk-card">
+      <div class="dk-card-head">
+        <h2>Create / Update Coupon</h2>
+      </div>
+      <p style="font-size:0.78rem; color:var(--dk-muted); margin:-6px 0 14px;">
+        Entering an existing code updates its rules automatically.
+      </p>
+
+      <form method="post" action="{% url 'desk_coupon_save' %}" style="display:flex; flex-direction:column; gap:12px;">
+        {% csrf_token %}
+        <div class="dk-field">
+          <label for="c-code">Coupon Code *</label>
+          <input id="c-code" name="code" type="text" required maxlength="30" placeholder="e.g. TVAMEV10" style="text-transform:uppercase;" />
+        </div>
+
+        <div class="dk-field">
+          <label for="c-desc">Short Description</label>
+          <input id="c-desc" name="description" type="text" placeholder="Festive 10% off above ₹499" />
+        </div>
+
+        <div class="dk-form-grid">
+          <div class="dk-field">
+            <label for="c-type">Discount Type</label>
+            <select id="c-type" name="discount_type">
+              <option value="PERCENT">Percentage (%)</option>
+              <option value="FLAT">Flat Amount (₹)</option>
+            </select>
+          </div>
+          <div class="dk-field">
+            <label for="c-val">Discount Value *</label>
+            <input id="c-val" name="discount_value" type="number" step="0.01" min="1" required placeholder="10" />
+          </div>
+          <div class="dk-field">
+            <label for="c-min">Min Order Amount (₹)</label>
+            <input id="c-min" name="min_order_amount" type="number" step="0.01" min="0" value="0" />
+          </div>
+          <div class="dk-field">
+            <label for="c-max">Max Discount Cap (₹, Optional)</label>
+            <input id="c-max" name="max_discount" type="number" step="0.01" min="0" placeholder="e.g. 250" />
+          </div>
+          <div class="dk-field">
+            <label for="c-limit">Usage Limit (0 = Unlimited)</label>
+            <input id="c-limit" name="usage_limit" type="number" min="0" value="0" />
+          </div>
+          <div class="dk-field">
+            <label for="c-exp">Expires At (Optional)</label>
+            <input id="c-exp" name="expires_at" type="datetime-local" />
+          </div>
+        </div>
+
+        <label class="dk-check-row">
+          <input type="checkbox" name="is_active" checked />
+          <span>Coupon Active Immediately</span>
+        </label>
+
+        <button type="submit" class="dk-btn dk-btn-primary dk-btn-block" style="min-height:40px;">
+          Save Coupon
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Store Overview{% endblock %}
+
+{% block topbar_actions %}
+  {% if perms.can_manage_settings %}
+    <a href="{% url 'desk_settings' %}" class="dk-btn dk-btn-outline dk-btn-sm">UPI QR Settings</a>
+  {% endif %}
+  {% if perms.can_manage_products %}
+    <a href="{% url 'desk_products' %}" class="dk-btn dk-btn-primary dk-btn-sm">+ Add Product</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <!-- Top KPI Cards -->
+  <div class="dk-kpi-grid">
+    <div class="dk-kpi">
+      <small>Total Sales (Active)</small>
+      <strong>₹{{ total_revenue|floatformat:0 }}</strong>
+      <span>Paid: ₹{{ paid_revenue|floatformat:0 }}</span>
+    </div>
+
+    <div class="dk-kpi">
+      <small>Total Orders</small>
+      <strong>{{ total_orders }}</strong>
+      <span>Today: {{ today_orders_count }} &bull; Pending: {{ pending_orders_count }}</span>
+    </div>
+
+    <div class="dk-kpi {% if upi_pending_count > 0 %}is-alert{% endif %}">
+      <small>UPI Verify Queue</small>
+      <strong>{{ upi_pending_count }}</strong>
+      <span>
+        {% if upi_pending_count > 0 %}
+          <a href="{% url 'desk_orders' %}?payment_status=Verification+Pending" style="color:var(--dk-maroon); font-weight:700;">Verify UTRs &rarr;</a>
+        {% else %}
+          All UPI payments verified
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="dk-kpi">
+      <small>Store Health</small>
+      <strong>{{ total_products }} Items</strong>
+      <span>{{ total_customers }} Customers &bull; {{ unresolved_messages }} Open Enquiries</span>
+    </div>
+  </div>
+
+  <div class="dk-grid-2">
+    <!-- Recent Orders -->
+    <div class="dk-card">
+      <div class="dk-card-head">
+        <h2>Recent Orders</h2>
+        {% if perms.can_manage_orders %}
+          <a href="{% url 'desk_orders' %}" class="dk-btn dk-btn-outline dk-btn-sm">View All Orders</a>
+        {% endif %}
+      </div>
+
+      {% if recent_orders %}
+        <div class="dk-table-wrap">
+          <table class="dk-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in recent_orders %}
+                <tr>
+                  <td>
+                    {% if perms.can_manage_orders %}
+                      <a href="{% url 'desk_order_detail' o.id %}" style="font-weight:700; color:var(--dk-maroon);">{{ o.order_number }}</a>
+                    {% else %}
+                      <strong>{{ o.order_number }}</strong>
+                    {% endif %}
+                    <div style="font-size:0.72rem; color:var(--dk-muted);">{{ o.created_at|date:"d M, h:i A" }}</div>
+                  </td>
+                  <td>
+                    <strong>{{ o.customer_name }}</strong>
+                    <div style="font-size:0.74rem; color:var(--dk-muted);">{{ o.phone }}</div>
+                  </td>
+                  <td><strong>₹{{ o.total_amount|floatformat:0 }}</strong></td>
+                  <td>
+                    <span class="dk-badge {% if o.payment_status == 'Paid' %}dk-b-paid{% elif o.payment_status == 'Failed' %}dk-b-failed{% else %}dk-b-pending{% endif %}">
+                      {{ o.payment_method }} • {{ o.payment_status }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dk-badge dk-b-{{ o.status|lower }}">{{ o.status }}</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--dk-muted); font-size:0.86rem; margin:0;">No orders placed yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Low Stock Alerts -->
+    <div class="dk-card">
+      <div class="dk-card-head">
+        <h2>Low Stock Alerts (&le; {{ low_stock_threshold }})</h2>
+        {% if perms.can_manage_products %}
+          <a href="{% url 'desk_products' %}?stock=low" class="dk-btn dk-btn-ghost dk-btn-sm">Manage</a>
+        {% endif %}
+      </div>
+
+      {% if low_stock_products %}
+        <div class="dk-table-wrap">
+          <table class="dk-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in low_stock_products %}
+                <tr>
+                  <td>
+                    <strong>{{ p.name }}</strong>
+                    <div style="font-size:0.72rem; color:var(--dk-muted);">{{ p.category }}</div>
+                  </td>
+                  <td>
+                    <span class="dk-badge {% if p.stock == 0 %}dk-b-danger{% else %}dk-b-pending{% endif %}">
+                      {{ p.stock }} left
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--dk-success); font-size:0.86rem; margin:0;">All active products have healthy stock levels.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

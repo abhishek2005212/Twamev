@@ -1,120 +1,41 @@
-
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Continue with Google | Twamev</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-
-        body {
-            font-family:'Plus Jakarta Sans',sans-serif;
-            background:#FAF6F0;
-            color:#2A1810;
-            min-height:100vh;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            padding:20px;
-        }
-
-        .card {
-            width:100%;
-            max-width:430px;
-            padding:40px 34px;
-            background:#FFFCF7;
-            border:1px solid #D7BD86;
-            border-radius:18px;
-            box-shadow:0 20px 70px rgba(0,0,0,.15);
-            text-align:center;
-        }
-
-        .brand {
-            color:#8E2940;
-            font-family:'Cormorant Garamond',serif;
-            font-size:36px;
-            font-weight:700;
-            letter-spacing:2px;
-        }
-
-        .subtitle {
-            color:#987B61;
-            font-size:11px;
-            letter-spacing:2px;
-            text-transform:uppercase;
-            margin-top:4px;
-        }
-
-        h2 {
-            font-family:'Cormorant Garamond',serif;
-            font-size:30px;
-            margin:28px 0 10px;
-        }
-
-        p {
-            color:#806C5A;
-            font-size:13px;
-            line-height:1.7;
-            margin-bottom:22px;
-        }
-
-        input {
-            width:100%;
-            padding:13px;
-            margin-bottom:16px;
-            border:1px solid #E2D5C3;
-            border-radius:8px;
-            background:#FAF6F0;
-            font-family:inherit;
-        }
-
-        button {
-            width:100%;
-            padding:14px;
-            border:0;
-            border-radius:8px;
-            background:#71300F;
-            color:white;
-            font-family:inherit;
-            font-weight:600;
-            cursor:pointer;
-        }
-
-        button:hover { background:#8E2940; }
-
-        .back {
-            display:inline-block;
-            margin-top:20px;
-            color:#8E2940;
-            font-size:12px;
-            text-decoration:none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete Signup | Tvamev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/tvamev.css' %}" />
 </head>
-
-<body>
-    <div class="card">
-        <div class="brand">TWAMEV</div>
-        <div class="subtitle">Tradition Meets Elegance</div>
-
-        <h2>Complete Your Signup</h2>
-        <p>
-            Your Google account is almost connected.
-            Confirm your details to continue with Twamev.
-        </p>
-
-        <form method="POST">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">CONTINUE TO TWAMEV</button>
-        </form>
-
-        <a href="{% url 'home' %}" class="back">Back to Homepage</a>
+<body class="tv-body">
+  <div class="tv-auth-screen">
+    <div class="tv-auth-card" style="padding:26px 24px;">
+      <h1 style="font-family:var(--font-serif); font-size:1.7rem; color:var(--brand-maroon); margin:0 0 6px;">
+        Complete Your Tvamev Account
+      </h1>
+      <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0 0 16px;">
+        Confirm your details below to finish signing in with {{ account.get_provider.name }}.
+      </p>
+      <form method="post" action="{% url 'socialaccount_signup' %}" class="tv-auth-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="tv-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <small style="color:var(--danger);">{{ field.errors|striptags }}</small>
+            {% endif %}
+          </div>
+        {% endfor %}
+        {% if redirect_field_value %}
+          <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+        {% endif %}
+        <button type="submit" class="tv-btn tv-btn-primary tv-btn-block" style="margin-top:6px;">Complete Sign Up</button>
+      </form>
     </div>
+  </div>
 </body>
 </html>

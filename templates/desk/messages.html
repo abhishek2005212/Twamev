@@ -1,0 +1,68 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Customer Enquiries{% endblock %}
+{% block page_title %}Contact &amp; Bulk Enquiries{% endblock %}
+
+{% block content %}
+  <div class="dk-card">
+    <div class="dk-filter-bar">
+      <a href="{% url 'desk_messages' %}" class="dk-btn {% if not state_filter %}dk-btn-primary{% else %}dk-btn-ghost{% endif %} dk-btn-sm">All Enquiries</a>
+      <a href="{% url 'desk_messages' %}?state=open" class="dk-btn {% if state_filter == 'open' %}dk-btn-primary{% else %}dk-btn-ghost{% endif %} dk-btn-sm">Open Only</a>
+      <a href="{% url 'desk_messages' %}?state=resolved" class="dk-btn {% if state_filter == 'resolved' %}dk-btn-primary{% else %}dk-btn-ghost{% endif %} dk-btn-sm">Resolved</a>
+    </div>
+
+    {% if enquiries %}
+      {% for msg in enquiries %}
+        <div style="border:1px solid var(--dk-border); border-radius:12px; padding:15px; margin-bottom:14px; background:#FFF;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+            <div>
+              <strong style="color:var(--dk-maroon); font-size:0.94rem;">{{ msg.subject|default:"General Enquiry" }}</strong>
+              <div style="font-size:0.8rem; color:var(--dk-muted); margin-top:2px;">
+                From <strong>{{ msg.name }}</strong> &bull;
+                <a href="tel:{{ msg.phone }}" style="color:var(--dk-maroon);">{{ msg.phone }}</a>
+                {% if msg.email %} &bull; {{ msg.email }}{% endif %}
+                &bull; {{ msg.created_at|date:"d M Y, h:i A" }}
+              </div>
+            </div>
+            <span class="dk-badge {% if msg.is_resolved %}dk-b-ok{% else %}dk-b-pending{% endif %}">
+              {% if msg.is_resolved %}Resolved{% else %}Open{% endif %}
+            </span>
+          </div>
+
+          <p style="margin:0 0 12px; font-size:0.86rem; background:#FAF6F0; padding:10px 12px; border-radius:8px; white-space:pre-line;">{{ msg.message }}</p>
+
+          <form method="post" action="{% url 'desk_message_update' msg.id %}" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            {% csrf_token %}
+            <input type="text" name="admin_reply_note" value="{{ msg.admin_reply_note }}" placeholder="Internal follow-up / reply note..." style="flex:1; min-width:220px; height:34px; padding:0 10px; border:1px solid #D7C8B7; border-radius:8px; font-size:0.82rem;" />
+            <label class="dk-check-row">
+              <input type="checkbox" name="is_resolved" {% if msg.is_resolved %}checked{% endif %} />
+              <span>Resolved</span>
+            </label>
+            <button type="submit" class="dk-btn dk-btn-outline dk-btn-sm">Save</button>
+          </form>
+
+          <div style="margin-top:8px; text-align:right;">
+            <form method="post" action="{% url 'desk_message_delete' msg.id %}" style="display:inline;" onsubmit="return confirm('Delete this enquiry?');">
+              {% csrf_token %}
+              <button type="submit" class="dk-btn dk-btn-danger dk-btn-sm">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+
+      {% if page_obj.has_other_pages %}
+        <div class="dk-pagination">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&state={{ state_filter|urlencode }}">&larr; Prev</a>
+          {% endif %}
+          <span class="is-cur">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&state={{ state_filter|urlencode }}">Next &rarr;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--dk-muted); font-size:0.86rem; margin:6px 0 0;">No enquiries in this view.</p>
+    {% endif %}
+  </div>
+{% endblock %}

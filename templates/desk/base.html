@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{% block title %}Tvamev Desk{% endblock %} | Admin &amp; Staff Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/desk.css' %}" />
+</head>
+<body class="dk-body">
+  <div class="dk-backdrop" id="dk-backdrop" hidden></div>
+
+  <div class="dk-shell">
+    <!-- Left Sidebar -->
+    <aside class="dk-sidebar" id="dk-sidebar">
+      <div class="dk-brand">
+        <span class="dk-brand-om">ॐ</span>
+        <div>
+          <strong>TVAMEV</strong>
+          <small>Operations Desk</small>
+        </div>
+      </div>
+
+      <nav class="dk-nav">
+        <a href="{% url 'desk_dashboard' %}" class="{% if active_tab == 'dashboard' %}is-active{% endif %}">Dashboard</a>
+
+        <div class="dk-nav-label">Store Operations</div>
+        {% if perms.can_manage_orders %}
+          <a href="{% url 'desk_orders' %}" class="{% if active_tab == 'orders' %}is-active{% endif %}">Orders &amp; UPI Verify</a>
+        {% endif %}
+        {% if perms.can_manage_products %}
+          <a href="{% url 'desk_products' %}" class="{% if active_tab == 'products' %}is-active{% endif %}">Products &amp; Stock</a>
+        {% endif %}
+        {% if perms.can_manage_coupons %}
+          <a href="{% url 'desk_coupons' %}" class="{% if active_tab == 'coupons' %}is-active{% endif %}">Coupons &amp; Offers</a>
+        {% endif %}
+        {% if perms.can_manage_customers %}
+          <a href="{% url 'desk_customers' %}" class="{% if active_tab == 'customers' %}is-active{% endif %}">Customers</a>
+        {% endif %}
+        {% if perms.can_manage_messages %}
+          <a href="{% url 'desk_messages' %}" class="{% if active_tab == 'messages' %}is-active{% endif %}">Enquiries</a>
+        {% endif %}
+
+        {% if perms.can_manage_settings or perms.is_superadmin %}
+          <div class="dk-nav-label">Control &amp; Security</div>
+        {% endif %}
+        {% if perms.can_manage_settings %}
+          <a href="{% url 'desk_settings' %}" class="{% if active_tab == 'settings' %}is-active{% endif %}">Store &amp; UPI QR</a>
+        {% endif %}
+        {% if perms.is_superadmin %}
+          <a href="{% url 'desk_staff_list' %}" class="{% if active_tab == 'staff' %}is-active{% endif %}">Staff Accounts</a>
+          <a href="{% url 'desk_activity_logs' %}" class="{% if active_tab == 'logs' %}is-active{% endif %}">Activity Logs</a>
+        {% endif %}
+      </nav>
+
+      <div class="dk-sidebar-foot">
+        <div class="dk-user-chip">
+          <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+          <span>{{ perms.role_label|default:"Staff" }}</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <a href="{% url 'home' %}" class="dk-btn dk-btn-ghost dk-btn-sm" style="flex:1; background:rgba(255,255,255,0.08); color:#F4ECE4; border-color:rgba(197,160,89,0.3);">
+            View Store
+          </a>
+          <form method="post" action="{% url 'desk_logout' %}" style="flex:1;">
+            {% csrf_token %}
+            <button type="submit" class="dk-btn dk-btn-danger dk-btn-sm dk-btn-block">Logout</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dk-main">
+      <header class="dk-topbar">
+        <div class="dk-topbar-left">
+          <button type="button" class="dk-menu-btn" id="dk-menu-open" aria-label="Open menu">&#9776;</button>
+          <h1 class="dk-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          {% block topbar_actions %}{% endblock %}
+        </div>
+      </header>
+
+      <main class="dk-content">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="dk-flash dk-flash-{{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const sb = document.getElementById("dk-sidebar");
+      const bd = document.getElementById("dk-backdrop");
+      const openBtn = document.getElementById("dk-menu-open");
+      function toggle(open) {
+        if (!sb || !bd) return;
+        sb.classList.toggle("is-open", open);
+        bd.hidden = !open;
+      }
+      openBtn?.addEventListener("click", () => toggle(true));
+      bd?.addEventListener("click", () => toggle(false));
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

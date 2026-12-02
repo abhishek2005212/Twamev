@@ -1,97 +1,35 @@
-
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Google Login | Twamev</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            background: #FAF6F0;
-            color: #2A1810;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .card {
-            width: 100%;
-            max-width: 420px;
-            padding: 40px 32px;
-            text-align: center;
-            background: #FFFCF7;
-            border: 1px solid #D7BD86;
-            border-radius: 18px;
-            box-shadow: 0 20px 70px #0002;
-        }
-
-        h1 {
-            color: #8E2940;
-            font: 700 38px 'Cormorant Garamond', serif;
-            letter-spacing: 2px;
-        }
-
-        h2 {
-            margin: 25px 0 12px;
-            font: 600 29px 'Cormorant Garamond', serif;
-        }
-
-        p {
-            color: #806C5A;
-            font-size: 13px;
-            line-height: 1.7;
-            margin-bottom: 24px;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            background: #71300F;
-            color: white;
-            border: 0;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        button:hover { background: #8E2940; }
-
-        a {
-            display: inline-block;
-            margin-top: 20px;
-            color: #8E2940;
-            font-size: 12px;
-            text-decoration: none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Continue with {{ provider.name }} | Tvamev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/tvamev.css' %}" />
 </head>
-
-<body>
-    <div class="card">
-        <h1>TWAMEV</h1>
-        <p>TRADITION MEETS ELEGANCE</p>
-
-        <h2>Continue with Google</h2>
-        <p>
-            You are about to sign in using your Google account.
-            Continue to access your Twamev account.
-        </p>
-
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">CONTINUE</button>
-        </form>
-
-        <a href="/">Back to Homepage</a>
+<body class="tv-body">
+  <div class="tv-auth-screen">
+    <div class="tv-auth-card" style="padding:26px 24px; text-align:center;">
+      <div class="tv-brand-emblem" style="margin:0 auto 12px;">
+        <span style="font-family:var(--font-serif); font-size:1.4rem; color:#F4DCA8;">ॐ</span>
+      </div>
+      <h1 style="font-family:var(--font-serif); font-size:1.7rem; color:var(--brand-maroon); margin:0 0 8px;">
+        Continue with {{ provider.name }}
+      </h1>
+      <p style="font-size:0.86rem; color:var(--ink-secondary); margin:0 0 20px;">
+        You are signing in to your <strong>Tvamev</strong> account using {{ provider.name }}.
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="tv-btn tv-btn-primary tv-btn-block">Continue</button>
+      </form>
+      <div class="tv-auth-switch">
+        <a href="{% url 'login' %}">Back to Sign In</a>
+      </div>
     </div>
+  </div>
 </body>
 </html>

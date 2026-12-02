@@ -1,0 +1,65 @@
+<article class="tv-card">
+  <a
+    href="{% if product.slug %}{% url 'product_detail' product.slug %}{% else %}{% url 'shop' %}{% endif %}"
+    class="tv-card-media"
+  >
+    {% if product.primary_image %}
+      <img src="{{ product.primary_image }}" alt="{{ product.name }}" loading="lazy" />
+    {% else %}
+      <div class="tv-card-placeholder">
+        <span>ॐ</span>
+        <small>{{ product.category }}</small>
+      </div>
+    {% endif %}
+
+    <div class="tv-badge-stack">
+      {% if product.stock == 0 %}
+        <span class="tv-pill tv-pill-muted">Out of Stock</span>
+      {% else %}
+        {% if product.discount_percent > 0 %}
+          <span class="tv-pill">{{ product.discount_percent }}% Off</span>
+        {% endif %}
+        {% if product.is_bestseller %}
+          <span class="tv-pill tv-pill-gold">Bestseller</span>
+        {% elif product.is_new_arrival %}
+          <span class="tv-pill tv-pill-gold">New</span>
+        {% endif %}
+      {% endif %}
+    </div>
+  </a>
+
+  <div class="tv-card-body">
+    <span class="tv-card-cat">{{ product.category }}</span>
+    <a href="{% if product.slug %}{% url 'product_detail' product.slug %}{% else %}{% url 'shop' %}{% endif %}">
+      <h3 class="tv-card-title">{{ product.name }}</h3>
+    </a>
+
+    <div class="tv-price-row">
+      <span class="tv-price">₹{{ product.price|floatformat:0 }}</span>
+      {% if product.original_price > product.price %}
+        <span class="tv-mrp">₹{{ product.original_price|floatformat:0 }}</span>
+        <span class="tv-off">{{ product.discount_percent }}% off</span>
+      {% endif %}
+    </div>
+
+    {% if product.stock > 0 %}
+      <button
+        type="button"
+        class="tv-btn tv-btn-primary tv-btn-sm tv-btn-block"
+        data-add-cart
+        data-id="{{ product.id }}"
+        data-name="{{ product.name }}"
+        data-price="{{ product.price }}"
+        data-image="{{ product.primary_image }}"
+        data-slug="{{ product.slug|default:'' }}"
+        data-stock="{{ product.stock }}"
+      >
+        Add to Basket
+      </button>
+    {% else %}
+      <button type="button" class="tv-btn tv-btn-ghost tv-btn-sm tv-btn-block" disabled>
+        Currently Unavailable
+      </button>
+    {% endif %}
+  </div>
+</article>

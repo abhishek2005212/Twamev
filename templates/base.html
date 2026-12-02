@@ -1,0 +1,601 @@
+{% load static socialaccount %}
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6E1D1B" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+
+  <title>{% block title %}{{ store_settings.store_name|default:"Tvamev" }} — Shuddh Pooja Samagri &amp; Sacred Essentials{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Order authentic pooja samagri, brass diyas, havan essentials, incense, and festive pooja kits online from Tvamev. Fast delivery across India.{% endblock %}" />
+  <link rel="canonical" href="{{ request.build_absolute_uri }}" />
+
+  <!-- Open Graph / WhatsApp & Instagram Share Preview -->
+  <meta property="og:site_name" content="{{ store_settings.store_name|default:'Tvamev' }}" />
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}" />
+  <meta property="og:title" content="{% block og_title %}Tvamev — Shuddh Pooja Samagri & Sacred Essentials{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}Pure, traditional pooja kits, brass articles, and daily worship essentials delivered with care across India.{% endblock %}" />
+  <meta property="og:url" content="{{ request.build_absolute_uri }}" />
+  {% block og_image %}{% endblock %}
+
+  <!-- Clean Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="{% static 'css/tvamev.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body
+  class="tv-body"
+  data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+  data-user-email="{{ user.email|default:'' }}"
+  data-user-name="{{ user.first_name|default:user.username|default:'' }}"
+  data-login-url="{% url 'login' %}"
+  data-order-api="{% url 'create_order' %}"
+  data-coupon-api="{% url 'validate_coupon_api' %}"
+  data-cod-enabled="{% if store_settings %}{% if store_settings.cod_enabled %}true{% else %}false{% endif %}{% else %}true{% endif %}"
+  data-upi-ready="{% if store_settings and store_settings.is_upi_ready %}true{% else %}false{% endif %}"
+  data-upi-id="{{ store_settings.upi_id|default:'' }}"
+  data-upi-name="{{ store_settings.upi_payee_name|default:'Tvamev' }}"
+  data-upi-qr="{{ store_settings.active_upi_qr|default:'' }}"
+  data-upi-instructions="{{ store_settings.upi_instructions|default:'Scan the QR or pay to the UPI ID, then enter your 12-digit UTR number.' }}"
+  data-free-shipping="{{ store_settings.free_shipping_threshold|default:'999' }}"
+  data-delivery-charge="{{ store_settings.delivery_charge|default:'79' }}"
+>
+  <!-- Sacred Lightweight Loading Screen -->
+  <div id="tv-preloader" class="tv-preloader" aria-hidden="true">
+    <div class="tv-preloader-inner">
+      <div class="tv-diya-emblem">
+        <svg viewBox="0 0 64 64" width="52" height="52" fill="none" aria-hidden="true">
+          <path d="M32 10C35.8 16.5 39 20.8 39 25.5C39 29.6 35.9 33 32 33C28.1 33 25 29.6 25 25.5C25 20.8 28.2 16.5 32 10Z" fill="#D49A3A"/>
+          <path d="M32 17C34 20.4 35.3 22.8 35.3 25.4C35.3 27.6 33.8 29.2 32 29.2C30.2 29.2 28.7 27.6 28.7 25.4C28.7 22.8 30 20.4 32 17Z" fill="#FFF3D6"/>
+          <path d="M12 37C12 45.8 20.5 52 32 52C43.5 52 52 45.8 52 37H12Z" fill="#6E1D1B"/>
+          <path d="M10 37H54" stroke="#B5822B" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M23 52H41" stroke="#B5822B" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="tv-preloader-brand">{{ store_settings.store_name|default:"Tvamev" }}</div>
+      <div class="tv-preloader-sub">Shuddh Pooja Essentials</div>
+      <div class="tv-preloader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header (Classic Tvamev Heritage Style) -->
+  <header class="tv-header">
+    <div class="tv-container tv-header-row">
+      <!-- Brand Logo with Lotus & Diya Emblem -->
+      <a href="{% url 'home' %}" class="tv-brand" aria-label="Tvamev Home">
+        <div class="tv-brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="28" height="28" fill="none">
+            <path d="M32 10C32 10 25 20 25 26C25 30.2 28.1 33.5 32 33.5C35.9 33.5 39 30.2 39 26C39 20 32 10 32 10Z" fill="#F59E0B"/>
+            <path d="M32 16C32 16 28 22 28 26C28 28.5 29.8 30.5 32 30.5C34.2 30.5 36 28.5 36 26C36 22 32 16 32 16Z" fill="#FEF3C7"/>
+            <path d="M14 38C14 38 21 48 32 48C43 48 50 38 50 38C45 36 39 37 32 37C25 37 19 36 14 38Z" fill="#C5A059"/>
+            <path d="M20 51H44" stroke="#C5A059" stroke-linecap="round" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="tv-brand-text">
+          <strong>{{ store_settings.store_name|default:"TVAMEV"|upper }}</strong>
+          <small>Sacred Pooja Samagri</small>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="tv-nav tv-desktop-nav" aria-label="Primary Navigation">
+        <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">Home</a>
+        <a href="{% url 'shop' %}" class="{% if request.resolver_match.url_name == 'shop' and not request.GET.category %}is-active{% endif %}">Shop All</a>
+
+        <div class="tv-nav-drop">
+          <a href="{% url 'shop' %}" class="{% if request.GET.category %}is-active{% endif %}">Categories ▾</a>
+          {% if nav_categories %}
+            <div class="tv-nav-drop-menu">
+              <div class="tv-nav-drop-card">
+                <a href="{% url 'shop' %}">All Sacred Essentials</a>
+                {% for cat in nav_categories %}
+                  <a href="{% url 'shop' %}?category={{ cat|urlencode }}">{{ cat }}</a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <a href="{% url 'home' %}#tv-sankalp">About Us</a>
+        <a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}is-active{% endif %}">Contact Us</a>
+      </nav>
+
+      <!-- Right Side: Inline Pill Search + Maroon Cart Pill + Account Dropdown + Mobile Menu -->
+      <div class="tv-header-actions">
+        <form action="{% url 'shop' %}" method="get" class="tv-pill-search">
+          <svg class="tv-pill-search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="search"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="Search camphor, brass diya, kits..."
+            autocomplete="off"
+          />
+        </form>
+
+        <!-- Maroon Pill Cart Button -->
+        <button type="button" class="tv-cart-pill" id="tv-cart-open" aria-label="Open shopping cart">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#E6D2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span class="tv-cart-pill-label">Cart</span>
+          <span class="tv-cart-pill-count" id="tv-cart-badge">0</span>
+        </button>
+
+        <!-- Account Dropdown / Login Pill -->
+        {% if user.is_authenticated %}
+          <div class="tv-acc-wrap">
+            <button type="button" class="tv-acc-pill" aria-label="My Account">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <span class="tv-acc-name">{{ user.first_name|default:user.email|truncatechars:12 }}</span>
+              <span class="tv-acc-caret">▾</span>
+            </button>
+
+            <div class="tv-acc-menu">
+              <div class="tv-acc-card">
+                <div class="tv-acc-card-head">
+                  <strong>{{ user.get_full_name|default:user.first_name|default:"Tvamev Member" }}</strong>
+                  <small>{{ user.email|default:user.username }}</small>
+                  <span>TVAMEV MEMBER</span>
+                </div>
+                <div class="tv-acc-card-links">
+                  <a href="{% url 'dashboard' %}">My Dashboard</a>
+                  <a href="{% url 'dashboard' %}#orders">My Orders</a>
+                  <a href="{% url 'dashboard' %}#addresses">Saved Addresses</a>
+                  {% if is_desk_user %}
+                    <a href="{% url 'desk_dashboard' %}" class="is-desk">Open Tvamev Desk</a>
+                  {% endif %}
+                  <div class="tv-acc-divider"></div>
+                  <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="tv-acc-logout">Logout</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="tv-acc-pill" data-open-auth="login">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="tv-acc-login-label">Login</span>
+          </a>
+        {% endif %}
+
+        <!-- Mobile Hamburger Button -->
+        <button type="button" class="tv-hamburger-btn" id="tv-menu-open" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-Out Navigation Drawer -->
+  <div class="tv-backdrop" id="tv-menu-backdrop" hidden></div>
+  <aside class="tv-mobile-drawer" id="tv-mobile-drawer" aria-hidden="true">
+    <div class="tv-drawer-head">
+      <div class="tv-brand">
+        <div class="tv-brand-emblem tv-brand-emblem-sm" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+            <path d="M32 10C32 10 25 20 25 26C25 30.2 28.1 33.5 32 33.5C35.9 33.5 39 30.2 39 26C39 20 32 10 32 10Z" fill="#F59E0B"/>
+            <path d="M14 38C14 38 21 48 32 48C43 48 50 38 50 38C45 36 39 37 32 37C25 37 19 36 14 38Z" fill="#C5A059"/>
+          </svg>
+        </div>
+        <div class="tv-brand-text">
+          <strong>{{ store_settings.store_name|default:"TVAMEV"|upper }}</strong>
+        </div>
+      </div>
+      <button type="button" class="tv-icon-btn" id="tv-menu-close" aria-label="Close menu">&times;</button>
+    </div>
+
+    <div class="tv-mobile-drawer-body">
+      <form action="{% url 'shop' %}" method="get" class="tv-mobile-search">
+        <input type="search" name="q" placeholder="Search pooja samagri, idols, incense..." value="{{ request.GET.q|default:'' }}" />
+        <button type="submit">Go</button>
+      </form>
+
+      <div class="tv-mobile-card-grid">
+        <a href="{% url 'home' %}" class="tv-mob-tile">Home</a>
+        <a href="{% url 'shop' %}" class="tv-mob-tile">Shop All</a>
+        <a href="{% url 'home' %}#tv-sankalp" class="tv-mob-tile">About Us</a>
+        <a href="{% url 'contact' %}" class="tv-mob-tile">Contact Us</a>
+      </div>
+
+      {% if nav_categories %}
+        <div class="tv-section-mini">Sacred Categories</div>
+        <ul class="tv-mobile-links">
+          {% for cat in nav_categories %}
+            <li><a href="{% url 'shop' %}?category={{ cat|urlencode }}">{{ cat }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <div class="tv-mobile-drawer-foot">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="tv-btn tv-btn-primary tv-btn-block">My Account &amp; Orders</a>
+          {% if is_desk_user %}
+            <a href="{% url 'desk_dashboard' %}" class="tv-btn tv-btn-outline tv-btn-block" style="margin-top:8px;">Open Tvamev Desk</a>
+          {% endif %}
+          <form action="{% url 'logout' %}" method="post" style="margin-top:8px;">
+            {% csrf_token %}
+            <button type="submit" class="tv-btn tv-btn-ghost tv-btn-block">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="tv-btn tv-btn-primary tv-btn-block" data-open-auth="login">Login</a>
+          <a href="{% url 'register' %}" class="tv-btn tv-btn-outline tv-btn-block" style="margin-top:8px;" data-open-auth="register">Create Account</a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- Django Flash Messages -->
+  {% if messages %}
+    <div class="tv-flash-stack" id="tv-flash-stack">
+      {% for message in messages %}
+        <div class="tv-flash tv-flash-{{ message.tags|default:'info' }}">
+          <span>{{ message }}</span>
+          <button type="button" class="tv-flash-close" aria-label="Dismiss">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Page Content -->
+  <main class="tv-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Authentic Heritage Footer -->
+  <footer class="tv-footer">
+    <div class="tv-container tv-footer-grid">
+      <div>
+        <div class="tv-footer-brand">ॐ {{ store_settings.store_name|default:"Tvamev" }}</div>
+        <p class="tv-footer-copy">
+          {{ store_settings.tagline|default:"Shuddh Pooja Samagri & Sacred Essentials" }}.
+          Thoughtfully curated for daily worship, festivals, and auspicious home rituals across India.
+        </p>
+      </div>
+
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'shop' %}">Shop All</a></li>
+          {% for cat in nav_categories|slice:":4" %}
+            <li><a href="{% url 'shop' %}?category={{ cat|urlencode }}">{{ cat }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div>
+        <h4>Customer Care</h4>
+        <ul>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'dashboard' %}">My Orders &amp; Addresses</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}" data-open-auth="login">Sign In / Track Orders</a></li>
+            <li><a href="{% url 'register' %}" data-open-auth="register">Create Account</a></li>
+          {% endif %}
+          <li><a href="{% url 'contact' %}">Contact &amp; Bulk Enquiries</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Reach Us</h4>
+        <ul class="tv-footer-contact">
+          {% if store_settings.support_phone %}
+            <li>Phone: <a href="tel:{{ store_settings.support_phone }}">{{ store_settings.support_phone }}</a></li>
+          {% endif %}
+          {% if store_settings.support_email %}
+            <li>Email: <a href="mailto:{{ store_settings.support_email }}">{{ store_settings.support_email }}</a></li>
+          {% endif %}
+          {% if store_settings.store_address %}
+            <li>{{ store_settings.store_address }}</li>
+          {% else %}
+            <li>Delivering Shuddh Pooja Essentials across India</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="tv-footer-bottom">
+      <div class="tv-container tv-footer-bottom-row">
+        <span>&copy; {% now "Y" %} {{ store_settings.store_name|default:"Tvamev" }}. All rights reserved.</span>
+        <div class="tv-footer-meta-links">
+          {% if is_desk_user %}
+            <a href="{% url 'desk_dashboard' %}" class="tv-staff-link">Tvamev Desk</a>
+          {% else %}
+            <a href="{% url 'desk_login' %}" class="tv-staff-link">Staff Portal</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Out Global Cart & Checkout Drawer -->
+  <div class="tv-backdrop" id="tv-cart-backdrop" hidden></div>
+  <aside class="tv-cart-drawer" id="tv-cart-drawer" aria-hidden="true">
+    <div class="tv-drawer-head">
+      <h3 id="tv-cart-title">Your Pooja Basket</h3>
+      <button type="button" class="tv-icon-btn" id="tv-cart-close" aria-label="Close basket">&times;</button>
+    </div>
+
+    <!-- Step 1: Cart Items View -->
+    <div class="tv-drawer-body" id="tv-cart-step">
+      <div id="tv-shipping-progress" class="tv-shipping-bar"></div>
+      <div id="tv-cart-items" class="tv-cart-items"></div>
+      <div id="tv-cart-empty" class="tv-cart-empty" hidden>
+        <div class="tv-empty-icon">🪔</div>
+        <h4>Your basket is empty</h4>
+        <p>Add pure pooja kits, brass diyas, or daily worship essentials to begin.</p>
+        <a href="{% url 'shop' %}" class="tv-btn tv-btn-primary">Browse Pooja Store</a>
+      </div>
+    </div>
+
+    <!-- Step 2: Checkout View -->
+    <div class="tv-drawer-body" id="tv-checkout-step" hidden>
+      <button type="button" class="tv-back-link" id="tv-back-to-cart">&larr; Back to Basket</button>
+
+      {% if not user.is_authenticated %}
+        <div class="tv-auth-gate">
+          <h4>Sign in to complete your order</h4>
+          <p>Your selected items stay safely in your basket. Sign in quickly with Google or Email to track your delivery.</p>
+          <a id="tv-checkout-login-btn" href="{% url 'login' %}" class="tv-btn tv-btn-primary tv-btn-block" data-open-auth="login" data-auth-checkout="1">Sign In &amp; Continue</a>
+        </div>
+      {% else %}
+        <form id="tv-checkout-form" class="tv-checkout-form" novalidate>
+          <!-- Flipkart-Style Saved Addresses Picker -->
+          <div id="tv-saved-addr-wrap" class="tv-saved-addr-wrap" hidden>
+            <div class="tv-section-mini">Saved Delivery Addresses</div>
+            <div id="tv-saved-addr-list" class="tv-saved-addr-list"></div>
+          </div>
+
+          <div class="tv-section-mini">Delivery Details</div>
+          <div class="tv-form-grid">
+            <div class="tv-field tv-field-full">
+              <label for="co-name">Full Name *</label>
+              <input id="co-name" name="full_name" type="text" required placeholder="e.g. Rajesh Sharma" value="{{ user.first_name|default:'' }}" />
+            </div>
+            <div class="tv-field">
+              <label for="co-phone">Mobile Number *</label>
+              <input id="co-phone" name="phone" type="tel" maxlength="10" inputmode="numeric" required placeholder="10-digit mobile" />
+            </div>
+            <div class="tv-field">
+              <label for="co-pincode">PIN Code *</label>
+              <input id="co-pincode" name="pincode" type="text" maxlength="6" inputmode="numeric" required placeholder="6-digit PIN" />
+            </div>
+            <div class="tv-field tv-field-full">
+              <label for="co-address">House No., Street, Area *</label>
+              <textarea id="co-address" name="street_address" rows="2" required placeholder="Complete delivery address"></textarea>
+            </div>
+            <div class="tv-field">
+              <label for="co-city">City *</label>
+              <input id="co-city" name="city" type="text" required placeholder="City" />
+            </div>
+            <div class="tv-field">
+              <label for="co-state">State *</label>
+              <input id="co-state" name="state" type="text" required placeholder="State" />
+            </div>
+            <div class="tv-field tv-field-full">
+              <label for="co-note">Delivery Note (Optional)</label>
+              <input id="co-note" name="note" type="text" placeholder="Landmark or preferred delivery time" />
+            </div>
+          </div>
+
+          <label class="tv-checkbox-row">
+            <input type="checkbox" id="co-save-addr" checked />
+            <span>Save this address for faster future orders</span>
+          </label>
+
+          <!-- Admin-Controlled Coupon Box -->
+          <div class="tv-coupon-box">
+            <div class="tv-section-mini">Have a Coupon Code?</div>
+            <div class="tv-coupon-row">
+              <input type="text" id="co-coupon-input" placeholder="Enter code (e.g. TVAMEV10)" style="text-transform:uppercase;" />
+              <button type="button" id="co-coupon-apply" class="tv-btn tv-btn-outline">Apply</button>
+            </div>
+            <div id="co-coupon-msg" class="tv-coupon-msg"></div>
+          </div>
+
+          <!-- Payment Selection (COD + UPI QR/UTR) -->
+          <div class="tv-payment-box">
+            <div class="tv-section-mini">Payment Method</div>
+            <div class="tv-payment-options" id="tv-payment-options">
+              {% if not store_settings or store_settings.cod_enabled %}
+                <label class="tv-pay-option">
+                  <input type="radio" name="payment_method" value="COD" checked />
+                  <div>
+                    <strong>Cash on Delivery (COD)</strong>
+                    <small>Pay comfortably in cash/UPI at your doorstep</small>
+                  </div>
+                </label>
+              {% endif %}
+
+              {% if store_settings and store_settings.is_upi_ready %}
+                <label class="tv-pay-option">
+                  <input type="radio" name="payment_method" value="UPI_QR" {% if not store_settings.cod_enabled %}checked{% endif %} />
+                  <div>
+                    <strong>Pay via UPI / QR Code</strong>
+                    <small>Instant payment via GPay, PhonePe, Paytm, BHIM</small>
+                  </div>
+                </label>
+              {% endif %}
+            </div>
+
+            {% if store_settings and store_settings.is_upi_ready %}
+              <div id="tv-upi-panel" class="tv-upi-panel" hidden>
+                {% if store_settings.active_upi_qr %}
+                  <div class="tv-upi-qr-box">
+                    <img src="{{ store_settings.active_upi_qr }}" alt="Tvamev Official UPI QR Code" loading="lazy" />
+                  </div>
+                {% endif %}
+                {% if store_settings.upi_id %}
+                  <div class="tv-upi-id-row">
+                    <div>
+                      <small>UPI ID ({{ store_settings.upi_payee_name|default:"Tvamev" }})</small>
+                      <strong id="tv-upi-id-text">{{ store_settings.upi_id }}</strong>
+                    </div>
+                    <button type="button" id="tv-copy-upi" class="tv-btn tv-btn-outline tv-btn-sm">Copy</button>
+                  </div>
+                {% endif %}
+                <p class="tv-upi-note">{{ store_settings.upi_instructions }}</p>
+                <div class="tv-field">
+                  <label for="co-utr">12-Digit UTR / Transaction Reference ID *</label>
+                  <input id="co-utr" name="upi_transaction_id" type="text" maxlength="35" placeholder="Enter UTR after completing payment" />
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <div id="tv-checkout-error" class="tv-inline-error" hidden></div>
+
+          <!-- Order Summary -->
+          <div class="tv-summary-box" id="tv-checkout-summary"></div>
+
+          <button type="submit" id="tv-place-order-btn" class="tv-btn tv-btn-primary tv-btn-block tv-btn-lg">
+            Place Order Securely
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+    <!-- Sticky Cart Footer (Step 1 Only) -->
+    <div class="tv-drawer-foot" id="tv-cart-foot" hidden>
+      <div class="tv-cart-subtotal-row">
+        <span>Subtotal</span>
+        <strong id="tv-cart-subtotal">₹0</strong>
+      </div>
+      <p class="tv-drawer-subnote">Shipping &amp; coupons calculated at next step.</p>
+      <button type="button" id="tv-proceed-checkout" class="tv-btn tv-btn-primary tv-btn-block tv-btn-lg">
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  {% if not user.is_authenticated %}
+    <!-- Compact Flipkart-Style Auth Popup Modal -->
+    <div id="tv-auth-modal" class="tv-auth-overlay" hidden aria-hidden="true">
+      <div class="tv-auth-card is-split" role="dialog" aria-modal="true" aria-labelledby="tv-auth-modal-heading">
+        <button type="button" class="tv-auth-close" id="tv-auth-close" aria-label="Close login">&times;</button>
+
+        <div class="tv-auth-side">
+          <div>
+            <div class="tv-auth-side-brand">
+              <span class="tv-auth-side-om">ॐ</span>
+              <strong style="font-family:var(--font-serif); font-size:1.35rem; letter-spacing:0.06em;">TVAMEV</strong>
+            </div>
+            <h2 id="tv-auth-modal-heading">Welcome Back</h2>
+            <p id="tv-auth-modal-sub">Access your orders, saved addresses, and faster checkout.</p>
+          </div>
+          <ul class="tv-auth-side-points">
+            <li>• One-click saved delivery addresses</li>
+            <li>• Live order &amp; courier tracking</li>
+            <li>• Easy COD &amp; UPI QR checkout</li>
+          </ul>
+        </div>
+
+        <div class="tv-auth-body">
+          <div class="tv-auth-tabs">
+            <button type="button" class="tv-auth-tab is-active" data-auth-tab="login">Sign In</button>
+            <button type="button" class="tv-auth-tab" data-auth-tab="register">Create Account</button>
+          </div>
+
+          <!-- 1-Click Google Login -->
+          <form method="post" action="{% provider_login_url 'google' %}" id="tv-modal-google-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" id="tv-modal-google-next" value="{{ request.get_full_path }}" />
+            <button type="submit" class="tv-google-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+          </form>
+
+          <div class="tv-auth-or">or with email</div>
+
+          <!-- Login Form -->
+          <form method="post" action="{% url 'login' %}" id="tv-modal-login-form" class="tv-auth-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" id="tv-modal-login-next" value="{{ request.get_full_path }}" />
+            <div class="tv-field">
+              <label for="m-login-email">Email Address</label>
+              <input id="m-login-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+            </div>
+            <div class="tv-field">
+              <label for="m-login-pass">Password</label>
+              <input id="m-login-pass" name="password" type="password" required autocomplete="current-password" placeholder="Enter password" />
+            </div>
+            <button type="submit" class="tv-btn tv-btn-primary tv-btn-block" style="margin-top:4px;">Sign In</button>
+          </form>
+
+          <!-- Register Form -->
+          <form method="post" action="{% url 'register' %}" id="tv-modal-register-form" class="tv-auth-form" hidden>
+            {% csrf_token %}
+            <input type="hidden" name="next" id="tv-modal-reg-next" value="{{ request.get_full_path }}" />
+            <div class="tv-field">
+              <label for="m-reg-name">Full Name</label>
+              <input id="m-reg-name" name="name" type="text" required autocomplete="name" placeholder="Your full name" />
+            </div>
+            <div class="tv-form-grid">
+              <div class="tv-field">
+                <label for="m-reg-email">Email</label>
+                <input id="m-reg-email" name="email" type="email" required autocomplete="email" placeholder="Email" />
+              </div>
+              <div class="tv-field">
+                <label for="m-reg-phone">Mobile (Optional)</label>
+                <input id="m-reg-phone" name="phone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit" />
+              </div>
+            </div>
+            <div class="tv-form-grid">
+              <div class="tv-field">
+                <label for="m-reg-pass">Password</label>
+                <input id="m-reg-pass" name="password" type="password" required autocomplete="new-password" placeholder="Min 8 chars" />
+              </div>
+              <div class="tv-field">
+                <label for="m-reg-pass2">Confirm</label>
+                <input id="m-reg-pass2" name="confirm_password" type="password" required autocomplete="new-password" placeholder="Repeat" />
+              </div>
+            </div>
+            <button type="submit" class="tv-btn tv-btn-primary tv-btn-block" style="margin-top:4px;">Create Tvamev Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Toast Notification Container -->
+  <div id="tv-toast-container" class="tv-toast-container" aria-live="polite"></div>
+
+  <!-- Optional WhatsApp Support Float (Only if set in Admin Settings) -->
+  {% if store_settings and store_settings.whatsapp_number %}
+    <a
+      href="https://wa.me/{{ store_settings.whatsapp_number|cut:'+'|cut:' ' }}?text=Namaste%20Tvamev%2C%20I%20need%20help%20with%20pooja%20essentials."
+      target="_blank"
+      rel="noopener noreferrer"
+      class="tv-wa-float"
+      aria-label="Chat on WhatsApp"
+    >
+      WhatsApp Help
+    </a>
+  {% endif %}
+
+  {% if saved_addresses %}
+    {{ saved_addresses|json_script:"tvamev-saved-addresses" }}
+  {% endif %}
+
+  <script src="{% static 'js/tvamev.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

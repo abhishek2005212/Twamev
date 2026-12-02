@@ -1,0 +1,92 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Customer: {{ customer_profile.display_name|default:customer_profile.user.username }}{% endblock %}
+{% block page_title %}Customer Details{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'desk_customers' %}" class="dk-btn dk-btn-ghost dk-btn-sm">&larr; All Customers</a>
+{% endblock %}
+
+{% block content %}
+  <div class="dk-grid-2">
+    <!-- Left: Order History -->
+    <div class="dk-card">
+      <div class="dk-card-head">
+        <h2>Order History ({{ orders|length }})</h2>
+      </div>
+
+      {% if orders %}
+        <div class="dk-table-wrap">
+          <table class="dk-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for o in orders %}
+                <tr>
+                  <td>
+                    {% if perms.can_manage_orders %}
+                      <a href="{% url 'desk_order_detail' o.id %}" style="font-weight:700; color:var(--dk-maroon);">{{ o.order_number }}</a>
+                    {% else %}
+                      <strong>{{ o.order_number }}</strong>
+                    {% endif %}
+                  </td>
+                  <td style="font-size:0.78rem; color:var(--dk-muted);">{{ o.created_at|date:"d M Y" }}</td>
+                  <td><strong>₹{{ o.total_amount|floatformat:0 }}</strong></td>
+                  <td>
+                    <span class="dk-badge {% if o.payment_status == 'Paid' %}dk-b-paid{% else %}dk-b-pending{% endif %}">
+                      {{ o.payment_method }} • {{ o.payment_status }}
+                    </span>
+                  </td>
+                  <td><span class="dk-badge dk-b-{{ o.status|lower }}">{{ o.status }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--dk-muted); font-size:0.86rem; margin:0;">This customer hasn't placed any orders yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Right: Account Info & Saved Addresses -->
+    <div>
+      <div class="dk-card">
+        <div class="dk-card-head">
+          <h2>Account Info</h2>
+        </div>
+        <div style="font-size:0.86rem; line-height:1.7;">
+          <strong>{{ customer_profile.display_name|default:customer_profile.user.first_name|default:customer_profile.user.username }}</strong><br />
+          Email: {{ customer_profile.user.email|default:"—" }}<br />
+          Mobile: {{ customer_profile.phone|default:"—" }}<br />
+          Login Method: <span style="text-transform:capitalize;">{{ customer_profile.login_method|default:"Email" }}</span><br />
+          Joined: {{ customer_profile.created_at|date:"d M Y, h:i A" }}
+        </div>
+      </div>
+
+      <div class="dk-card">
+        <div class="dk-card-head">
+          <h2>Saved Addresses</h2>
+        </div>
+        {% if customer_profile.addresses.all %}
+          {% for addr in customer_profile.addresses.all %}
+            <div style="padding:10px 12px; border:1px solid var(--dk-border); border-radius:10px; margin-bottom:10px; background:#FAF6F0; font-size:0.82rem; line-height:1.55;">
+              {% if addr.is_default %}<span class="dk-badge dk-b-ok" style="margin-bottom:4px;">Default</span><br />{% endif %}
+              <strong>{{ addr.full_name }}</strong> ({{ addr.phone }})<br />
+              {{ addr.address }}<br />
+              {{ addr.city }}, {{ addr.state }} — <strong>{{ addr.pincode }}</strong>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="color:var(--dk-muted); font-size:0.84rem; margin:0;">No saved addresses.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

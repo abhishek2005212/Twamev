@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Staff &amp; Admin Sign In | Tvamev Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/desk.css' %}" />
+</head>
+<body class="dk-body">
+  <div class="dk-login-screen">
+    <div class="dk-login-card">
+      <div style="text-align:center; margin-bottom:20px;">
+        <div class="dk-brand-om" style="margin:0 auto 10px; width:46px; height:46px; font-size:1.5rem;">ॐ</div>
+        <h1 style="font-family:var(--dk-font-serif); font-size:1.85rem; color:var(--dk-maroon); margin:0;">Tvamev Desk</h1>
+        <p style="font-size:0.8rem; color:var(--dk-muted); margin:4px 0 0;">Authorized Admin &amp; Staff Portal</p>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="dk-flash dk-flash-{{ message.tags|default:'error' }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" action="{% url 'desk_login' %}" style="display:flex; flex-direction:column; gap:12px;">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+
+        <div class="dk-field">
+          <label for="dk-id">Admin / Staff ID or Email</label>
+          <input id="dk-id" name="staff_id" type="text" required autofocus placeholder="Enter Staff ID" />
+        </div>
+
+        <div class="dk-field">
+          <label for="dk-pass">Password</label>
+          <input id="dk-pass" name="password" type="password" required placeholder="Enter Password" />
+        </div>
+
+        <button type="submit" class="dk-btn dk-btn-primary dk-btn-block" style="min-height:42px; margin-top:4px;">
+          Sign In to Desk
+        </button>
+      </form>
+
+      <div style="text-align:center; margin-top:16px; font-size:0.78rem; color:var(--dk-muted);">
+        <a href="{% url 'home' %}" style="color:var(--dk-maroon); font-weight:600;">&larr; Return to Tvamev Store</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html> 

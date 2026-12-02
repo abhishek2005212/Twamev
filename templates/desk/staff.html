@@ -1,0 +1,136 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Staff Accounts{% endblock %}
+{% block page_title %}Staff Accounts &amp; Permissions{% endblock %}
+
+{% block content %}
+  <div class="dk-grid-2">
+    <!-- Left: Existing Staff Members -->
+    <div>
+      {% if staff_members %}
+        {% for sp in staff_members %}
+          <div class="dk-card">
+            <div class="dk-card-head">
+              <div>
+                <h3 style="margin:0;">{{ sp.user.first_name|default:sp.user.username }} <small style="font-family:var(--dk-font-sans); font-size:0.8rem; color:var(--dk-muted);">(@{{ sp.user.username }})</small></h3>
+                <div style="font-size:0.76rem; color:var(--dk-muted);">
+                  {{ sp.get_role_display }} {% if sp.phone %}&bull; {{ sp.phone }}{% endif %} {% if sp.user.email %}&bull; {{ sp.user.email }}{% endif %}
+                </div>
+              </div>
+              <span class="dk-badge {% if sp.is_active_staff %}dk-b-ok{% else %}dk-b-cancelled{% endif %}">
+                {% if sp.is_active_staff %}Active{% else %}Suspended{% endif %}
+              </span>
+            </div>
+
+            <form method="post" action="{% url 'desk_staff_update' sp.id %}">
+              {% csrf_token %}
+              <div class="dk-form-grid" style="margin-bottom:12px;">
+                <div class="dk-field">
+                  <label>Role</label>
+                  <select name="role">
+                    {% for val, label in role_choices %}
+                      <option value="{{ val }}" {% if sp.role == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="dk-field" style="justify-content:flex-end;">
+                  <label class="dk-check-row">
+                    <input type="checkbox" name="is_active_staff" {% if sp.is_active_staff %}checked{% endif %} />
+                    <strong>Account Active (Can Login)</strong>
+                  </label>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; padding:10px 12px; background:#FAF6F0; border-radius:10px; margin-bottom:12px;">
+                <label class="dk-check-row"><input type="checkbox" name="can_manage_orders" {% if sp.can_manage_orders %}checked{% endif %} /><span>Orders &amp; UPI</span></label>
+                <label class="dk-check-row"><input type="checkbox" name="can_manage_products" {% if sp.can_manage_products %}checked{% endif %} /><span>Products &amp; Stock</span></label>
+                <label class="dk-check-row"><input type="checkbox" name="can_manage_customers" {% if sp.can_manage_customers %}checked{% endif %} /><span>Customers</span></label>
+                <label class="dk-check-row"><input type="checkbox" name="can_manage_coupons" {% if sp.can_manage_coupons %}checked{% endif %} /><span>Coupons</span></label>
+                <label class="dk-check-row"><input type="checkbox" name="can_manage_messages" {% if sp.can_manage_messages %}checked{% endif %} /><span>Enquiries</span></label>
+                <label class="dk-check-row"><input type="checkbox" name="can_manage_settings" {% if sp.can_manage_settings %}checked{% endif %} /><span>Store Settings</span></label>
+                <label class="dk-check-row"><input type="checkbox" name="can_view_analytics" {% if sp.can_view_analytics %}checked{% endif %} /><span>Analytics</span></label>
+              </div>
+
+              <button type="submit" class="dk-btn dk-btn-primary dk-btn-sm">Save Permissions</button>
+            </form>
+
+            <!-- Reset Password & Delete Row -->
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--dk-border); display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+              <form method="post" action="{% url 'desk_staff_reset_password' sp.id %}" style="display:flex; gap:6px; flex:1; min-width:220px;">
+                {% csrf_token %}
+                <input type="password" name="new_password" required placeholder="New strong password..." style="flex:1; height:32px; padding:0 10px; border:1px solid #D7C8B7; border-radius:6px; font-size:0.8rem;" />
+                <button type="submit" class="dk-btn dk-btn-outline dk-btn-sm">Reset Password</button>
+              </form>
+
+              <form method="post" action="{% url 'desk_staff_delete' sp.id %}" onsubmit="return confirm('Permanently delete staff account {{ sp.user.username }}?');">
+                {% csrf_token %}
+                <button type="submit" class="dk-btn dk-btn-danger dk-btn-sm">Delete Staff</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="dk-card">
+          <p style="color:var(--dk-muted); font-size:0.86rem; margin:0;">No staff accounts created yet. Use the form on the right to add an operations or order-desk member.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Create New Staff Member -->
+    <div class="dk-card">
+      <div class="dk-card-head">
+        <h2>Add New Staff Account</h2>
+      </div>
+
+      <form method="post" action="{% url 'desk_staff_create' %}" style="display:flex; flex-direction:column; gap:11px;">
+        {% csrf_token %}
+        <div class="dk-field">
+          <label for="st-user">Staff Login ID (No Spaces) *</label>
+          <input id="st-user" name="username" type="text" required placeholder="e.g. rohit_desk" />
+        </div>
+        <div class="dk-field">
+          <label for="st-name">Full Name</label>
+          <input id="st-name" name="full_name" type="text" placeholder="Rohit Verma" />
+        </div>
+        <div class="dk-form-grid">
+          <div class="dk-field">
+            <label for="st-email">Email (Optional)</label>
+            <input id="st-email" name="email" type="email" placeholder="staff@tvamev.in" />
+          </div>
+          <div class="dk-field">
+            <label for="st-phone">Mobile (Optional)</label>
+            <input id="st-phone" name="phone" type="tel" maxlength="10" placeholder="9876543210" />
+          </div>
+        </div>
+        <div class="dk-form-grid">
+          <div class="dk-field">
+            <label for="st-pass">Initial Password *</label>
+            <input id="st-pass" name="password" type="password" required placeholder="Strong password" />
+          </div>
+          <div class="dk-field">
+            <label for="st-role">Role</label>
+            <select id="st-role" name="role">
+              {% for val, label in role_choices %}
+                <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div style="padding:10px 12px; background:#FAF6F0; border-radius:10px; display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+          <label class="dk-check-row"><input type="checkbox" name="can_manage_orders" checked /><span>Orders &amp; UPI</span></label>
+          <label class="dk-check-row"><input type="checkbox" name="can_manage_products" /><span>Products</span></label>
+          <label class="dk-check-row"><input type="checkbox" name="can_manage_customers" /><span>Customers</span></label>
+          <label class="dk-check-row"><input type="checkbox" name="can_manage_coupons" /><span>Coupons</span></label>
+          <label class="dk-check-row"><input type="checkbox" name="can_manage_messages" checked /><span>Enquiries</span></label>
+          <label class="dk-check-row"><input type="checkbox" name="can_manage_settings" /><span>Store Settings</span></label>
+          <label class="dk-check-row"><input type="checkbox" name="can_view_analytics" /><span>Analytics</span></label>
+        </div>
+
+        <button type="submit" class="dk-btn dk-btn-primary dk-btn-block" style="min-height:40px;">
+          Create Staff ID
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

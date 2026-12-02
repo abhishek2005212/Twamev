@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.meta_title|default:product.name }} | {{ store_settings.store_name|default:"Tvamev" }}{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.short_desc|default:product.name }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }} — ₹{{ product.price|floatformat:0 }} | Tvamev{% endblock %}
+{% block og_description %}{{ product.short_desc|default:"Order authentic pooja samagri and sacred essentials online from Tvamev." }}{% endblock %}
+{% block og_image %}{% if product.primary_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ product.primary_image }}" />{% endif %}{% endblock %}
+
+{% block content %}
+  <section class="tv-section" style="padding-top:24px; padding-bottom:84px;">
+    <div class="tv-container">
+      <!-- Breadcrumb -->
+      <nav class="tv-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'shop' %}">Shop</a>
+        <span>/</span>
+        <a href="{% url 'shop' %}?category={{ product.category|urlencode }}">{{ product.category }}</a>
+        <span>/</span>
+        <span style="color:var(--ink-primary); font-weight:600;">{{ product.name }}</span>
+      </nav>
+
+      <div class="tv-pd-grid">
+        <!-- Left: Gallery or Sacred Emblem Placeholder -->
+        <div>
+          <div class="tv-pd-main-img">
+            {% if product.primary_image %}
+              <img id="tv-pd-main" src="{{ product.primary_image }}" alt="{{ product.name }}" />
+            {% else %}
+              <div class="tv-card-placeholder">
+                <span style="font-size:3.5rem;">ॐ</span>
+                <small>{{ product.category }}</small>
+                <small style="opacity:0.75; margin-top:4px;">{{ store_settings.store_name|default:"Tvamev" }} Authentic Offering</small>
+              </div>
+            {% endif %}
+          </div>
+
+          {% if product.all_images|length > 1 %}
+            <div class="tv-pd-thumbs">
+              {% for img in product.all_images %}
+                <button type="button" class="tv-pd-thumb {% if forloop.first %}is-active{% endif %}" data-pd-img="{{ img }}">
+                  <img src="{{ img }}" alt="{{ product.name }} view {{ forloop.counter }}" loading="lazy" />
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Right: Product Info -->
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span class="tv-eyebrow" style="margin:0;">{{ product.category }}</span>
+            {% if product.sku %}
+              <span style="font-size:0.75rem; color:var(--ink-muted);">SKU: {{ product.sku }}</span>
+            {% endif %}
+          </div>
+
+          <h1 class="tv-pd-title">{{ product.name }}</h1>
+
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:0.84rem;">
+            <span class="tv-stars">★ {{ product.rating }}</span>
+            {% if product.reviews_count > 0 %}
+              <span style="color:var(--ink-muted);">({{ product.reviews_count }} reviews)</span>
+            {% endif %}
+            {% if product.stock > 0 %}
+              <span style="color:var(--success); font-weight:600;">In Stock ({{ product.stock }} ready)</span>
+            {% else %}
+              <span style="color:var(--danger); font-weight:600;">Out of Stock</span>
+            {% endif %}
+          </div>
+
+          <div class="tv-pd-price-box">
+            <div class="tv-price-row" style="margin:0;">
+              <span class="tv-price">₹{{ product.price|floatformat:0 }}</span>
+              {% if product.original_price > product.price %}
+                <span class="tv-mrp">₹{{ product.original_price|floatformat:0 }}</span>
+                <span class="tv-off">Save {{ product.discount_percent }}%</span>
+              {% endif %}
+            </div>
+            <small style="color:var(--ink-muted); font-size:0.76rem;">
+              Inclusive of all taxes • Free delivery above ₹{{ store_settings.free_shipping_threshold|default:"999"|floatformat:0 }}
+            </small>
+          </div>
+
+          {% if product.short_desc %}
+            <p style="font-size:0.95rem; color:var(--ink-primary); font-weight:500; margin:0 0 10px;">
+              {{ product.short_desc }}
+            </p>
+          {% endif %}
+
+          {% if product.description %}
+            <p style="font-size:0.9rem; color:var(--ink-secondary); margin:0 0 14px; white-space:pre-line;">
+              {{ product.description }}
+            </p>
+          {% endif %}
+
+          {% if product.highlights %}
+            <ul class="tv-pd-highlights">
+              {% for item in product.highlights %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if product.stock > 0 %}
+            <div class="tv-pd-actions">
+              <div class="tv-pd-qty">
+                <button type="button" id="pd-qty-dec" aria-label="Decrease quantity">&minus;</button>
+                <input id="pd-qty" type="number" value="1" min="1" max="{{ product.stock }}" readonly />
+                <button type="button" id="pd-qty-inc" aria-label="Increase quantity">+</button>
+              </div>
+
+              <button
+                type="button"
+                class="tv-btn tv-btn-outline tv-btn-lg"
+                style="flex:1; min-width:150px;"
+                data-add-cart
+                data-qty-target="pd-qty"
+                data-open-cart="true"
+                data-id="{{ product.id }}"
+                data-name="{{ product.name }}"
+                data-price="{{ product.price }}"
+                data-image="{{ product.primary_image }}"
+                data-slug="{{ product.slug|default:'' }}"
+                data-stock="{{ product.stock }}"
+              >
+                Add to Basket
+              </button>
+
+              <button
+                type="button"
+                class="tv-btn tv-btn-primary tv-btn-lg"
+                style="flex:1; min-width:140px;"
+                data-buy-now
+                data-qty-target="pd-qty"
+                data-id="{{ product.id }}"
+                data-name="{{ product.name }}"
+                data-price="{{ product.price }}"
+                data-image="{{ product.primary_image }}"
+                data-slug="{{ product.slug|default:'' }}"
+                data-stock="{{ product.stock }}"
+              >
+                Buy Now
+              </button>
+            </div>
+          {% else %}
+            <div style="margin:20px 0;">
+              <button type="button" class="tv-btn tv-btn-ghost tv-btn-lg tv-btn-block" disabled>
+                Currently Out of Stock
+              </button>
+            </div>
+          {% endif %}
+
+          <!-- WhatsApp Share Button (Organic Traffic Booster) -->
+          <div style="margin-top:12px;">
+            <a
+              href="https://wa.me/?text={{ product.name|urlencode }}%20-%20%E2%82%B9{{ product.price|floatformat:0 }}%20at%20Tvamev%3A%20{{ request.build_absolute_uri|urlencode }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tv-btn tv-btn-ghost tv-btn-sm"
+            >
+              Share on WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Offerings -->
+      {% if related_products %}
+        <div style="margin-top:56px;">
+          <div class="tv-section-head">
+            <div>
+              <span class="tv-eyebrow">Complete Your Ritual</span>
+              <h2 class="tv-heading">Related Sacred Items</h2>
+            </div>
+          </div>
+          <div class="tv-product-grid">
+            {% for product in related_products %}
+              {% include "partials/product_card.html" %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Mobile Sticky Bottom CTA Bar -->
+  {% if product.stock > 0 %}
+    <div class="tv-mobile-buybar">
+      <button
+        type="button"
+        class="tv-btn tv-btn-outline"
+        data-add-cart
+        data-qty-target="pd-qty"
+        data-open-cart="true"
+        data-id="{{ product.id }}"
+        data-name="{{ product.name }}"
+        data-price="{{ product.price }}"
+        data-image="{{ product.primary_image }}"
+        data-slug="{{ product.slug|default:'' }}"
+        data-stock="{{ product.stock }}"
+      >
+        Add to Basket
+      </button>
+      <button
+        type="button"
+        class="tv-btn tv-btn-primary"
+        data-buy-now
+        data-qty-target="pd-qty"
+        data-id="{{ product.id }}"
+        data-name="{{ product.name }}"
+        data-price="{{ product.price }}"
+        data-image="{{ product.primary_image }}"
+        data-slug="{{ product.slug|default:'' }}"
+        data-stock="{{ product.stock }}"
+      >
+        Buy Now • ₹{{ product.price|floatformat:0 }}
+      </button>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const qtyInput = document.getElementById("pd-qty");
+    const maxStock = parseInt(qtyInput?.max || "50", 10);
+    document.getElementById("pd-qty-dec")?.addEventListener("click", () => {
+      if (!qtyInput) return;
+      qtyInput.value = Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1);
+    });
+    document.getElementById("pd-qty-inc")?.addEventListener("click", () => {
+      if (!qtyInput) return;
+      qtyInput.value = Math.min(maxStock, Math.min(50, (parseInt(qtyInput.value, 10) || 1) + 1));
+    });
+
+    const mainImg = document.getElementById("tv-pd-main");
+    document.querySelectorAll("[data-pd-img]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (mainImg) mainImg.src = btn.dataset.pdImg;
+        document.querySelectorAll("[data-pd-img]").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+      });
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Customers{% endblock %}
+{% block page_title %}Registered Customers{% endblock %}
+
+{% block content %}
+  <div class="dk-card">
+    <form method="get" action="{% url 'desk_customers' %}" class="dk-filter-bar">
+      <input type="search" name="q" value="{{ search_q }}" placeholder="Search by name, mobile, or email..." style="min-width:240px; flex:1;" />
+      <button type="submit" class="dk-btn dk-btn-primary">Search</button>
+      {% if search_q %}
+        <a href="{% url 'desk_customers' %}" class="dk-btn dk-btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+
+    {% if customers %}
+      <div class="dk-table-wrap">
+        <table class="dk-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Contact</th>
+              <th>Orders</th>
+              <th>Total Spent</th>
+              <th>Joined</th>
+              <th style="text-align:right;">View</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in customers %}
+              <tr>
+                <td>
+                  <strong>{{ c.display_name|default:c.user.first_name|default:c.user.username }}</strong>
+                  <div style="font-size:0.72rem; color:var(--dk-muted); text-transform:capitalize;">Via {{ c.login_method|default:"Email" }}</div>
+                </td>
+                <td>
+                  <div>{{ c.user.email|default:"—" }}</div>
+                  {% if c.phone %}<small style="color:var(--dk-muted);">{{ c.phone }}</small>{% endif %}
+                </td>
+                <td><strong>{{ c.orders_count|default:0 }}</strong></td>
+                <td><strong>₹{{ c.total_spent|default:0|floatformat:0 }}</strong></td>
+                <td style="font-size:0.78rem; color:var(--dk-muted);">{{ c.created_at|date:"d M Y" }}</td>
+                <td style="text-align:right;">
+                  <a href="{% url 'desk_customer_detail' c.id %}" class="dk-btn dk-btn-outline dk-btn-sm">Profile</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <div class="dk-pagination">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ search_q|urlencode }}">&larr; Prev</a>
+          {% endif %}
+          <span class="is-cur">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ search_q|urlencode }}">Next &rarr;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--dk-muted); font-size:0.86rem; margin:6px 0 0;">No customers found.</p>
+    {% endif %}
+  </div>
+{% endblock %}

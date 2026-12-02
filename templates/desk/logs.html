@@ -1,0 +1,56 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Activity Logs{% endblock %}
+{% block page_title %}Admin &amp; Staff Activity Logs{% endblock %}
+
+{% block content %}
+  <div class="dk-card">
+    <div class="dk-card-head">
+      <h2>Recent Portal Actions</h2>
+      <small style="color:var(--dk-muted);">Automatic security audit trail</small>
+    </div>
+
+    {% if logs %}
+      <div class="dk-table-wrap">
+        <table class="dk-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Staff / Admin</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Details</th>
+              <th>IP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+              <tr>
+                <td style="font-size:0.76rem; color:var(--dk-muted); white-space:nowrap;">{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                <td><strong>{% if log.actor %}{{ log.actor.username }}{% else %}System{% endif %}</strong></td>
+                <td><span class="dk-badge dk-b-confirmed">{{ log.action }}</span></td>
+                <td><strong>{{ log.target|default:"—" }}</strong></td>
+                <td style="font-size:0.78rem; color:var(--dk-muted);">{{ log.details|default:"—" }}</td>
+                <td style="font-size:0.76rem; color:var(--dk-muted);">{{ log.ip_address|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <div class="dk-pagination">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">&larr; Prev</a>
+          {% endif %}
+          <span class="is-cur">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Next &rarr;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--dk-muted); font-size:0.86rem; margin:0;">No activity recorded yet.</p>
+    {% endif %}
+  </div>
+{% endblock %}

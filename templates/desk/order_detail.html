@@ -1,0 +1,164 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block page_title %}Order {{ order.order_number }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'desk_orders' %}" class="dk-btn dk-btn-ghost dk-btn-sm">&larr; All Orders</a>
+  <button type="button" onclick="window.print()" class="dk-btn dk-btn-outline dk-btn-sm">Print Slip</button>
+{% endblock %}
+
+{% block content %}
+  <!-- 1-Click UPI UTR Verification Banner -->
+  {% if order.payment_method == "UPI_QR" and order.payment_status == "Verification Pending" and order.status != "Cancelled" %}
+    <div class="dk-card" style="background:#FFFBF2; border-color:#E2B35A; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+      <div>
+        <strong style="color:var(--dk-warn); font-size:0.92rem;">UPI Payment Awaiting Verification</strong>
+        <div style="font-size:0.84rem; margin-top:2px;">
+          Customer submitted UTR: <strong style="color:var(--dk-maroon); font-size:0.95rem;">{{ order.upi_transaction_id|default:"Not provided" }}</strong>
+          &bull; Expected Amount: <strong>₹{{ order.total_amount|floatformat:0 }}</strong>
+        </div>
+      </div>
+      <form method="post" action="{% url 'desk_order_approve_upi' order.id %}" onsubmit="return confirm('Mark UPI payment as PAID and confirm order {{ order.order_number }}?');">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="detail" />
+        <button type="submit" class="dk-btn dk-btn-success">✓ Approve UPI &amp; Confirm Order</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <div class="dk-grid-2">
+    <!-- Left: Items & Delivery Info -->
+    <div>
+      <div class="dk-card">
+        <div class="dk-card-head">
+          <h2>Ordered Items</h2>
+          <span class="dk-badge dk-b-{{ order.status|lower }}">{{ order.status }}</span>
+        </div>
+
+        <div class="dk-table-wrap">
+          <table class="dk-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th style="text-align:right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in order.items.all %}
+                <tr>
+                  <td>
+                    <strong>{{ item.product_name }}</strong>
+                    {% if item.sku %}<div style="font-size:0.72rem; color:var(--dk-muted);">SKU: {{ item.sku }}</div>{% endif %}
+                  </td>
+                  <td>{{ item.quantity }}</td>
+                  <td>₹{{ item.price|floatformat:0 }}</td>
+                  <td style="text-align:right;"><strong>₹{{ item.line_total|floatformat:0 }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--dk-border); max-width:320px; margin-left:auto; font-size:0.85rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <span style="color:var(--dk-muted);">Subtotal</span>
+            <span>₹{{ order.subtotal|floatformat:0 }}</span>
+          </div>
+          {% if order.discount > 0 %}
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; color:var(--dk-success);">
+              <span>Discount {% if order.coupon_code %}({{ order.coupon_code }}){% endif %}</span>
+              <span>&minus;₹{{ order.discount|floatformat:0 }}</span>
+            </div>
+          {% endif %}
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--dk-muted);">Delivery</span>
+            <span>{% if order.delivery_charge == 0 %}FREE{% else %}₹{{ order.delivery_charge|floatformat:0 }}{% endif %}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:1px solid var(--dk-border); font-size:1.05rem; font-weight:700; color:var(--dk-maroon);">
+            <span>Grand Total</span>
+            <span>₹{{ order.total_amount|floatformat:0 }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dk-card">
+        <div class="dk-card-head">
+          <h2>Customer &amp; Delivery Address</h2>
+          <small style="color:var(--dk-muted);">{{ order.created_at|date:"d M Y, h:i A" }}</small>
+        </div>
+
+        <div style="font-size:0.88rem; line-height:1.65;">
+          <strong style="font-size:0.96rem;">{{ order.customer_name }}</strong><br />
+          Mobile: <a href="tel:{{ order.phone }}" style="color:var(--dk-maroon); font-weight:600;">{{ order.phone }}</a>
+          {% if order.email %} &bull; Email: {{ order.email }}{% endif %}<br />
+          {{ order.address }}<br />
+          {{ order.city }}, {{ order.state }} — <strong>{{ order.pincode }}</strong>
+          {% if order.note %}
+            <div style="margin-top:10px; padding:10px; background:#FAF6F0; border-radius:8px; font-size:0.82rem;">
+              <strong>Customer Note:</strong> {{ order.note }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Status, Payment & Courier Control -->
+    <div class="dk-card">
+      <div class="dk-card-head">
+        <h2>Update Order &amp; Dispatch</h2>
+      </div>
+
+      <div style="margin-bottom:14px; padding:10px 12px; background:#FAF6F0; border-radius:8px; font-size:0.82rem;">
+        Payment Method: <strong>{{ order.get_payment_method_display }}</strong><br />
+        {% if order.upi_transaction_id %}
+          Submitted UTR: <strong>{{ order.upi_transaction_id }}</strong>
+        {% endif %}
+      </div>
+
+      <form method="post" action="{% url 'desk_order_update' order.id %}" style="display:flex; flex-direction:column; gap:12px;">
+        {% csrf_token %}
+
+        <div class="dk-field">
+          <label for="o-status">Order Status</label>
+          <select id="o-status" name="status">
+            {% for val, label in status_choices %}
+              <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <small style="font-size:0.72rem; color:var(--dk-muted);">Cancelling automatically restores product stock.</small>
+        </div>
+
+        <div class="dk-field">
+          <label for="o-pay-status">Payment Status</label>
+          <select id="o-pay-status" name="payment_status">
+            {% for val, label in payment_status_choices %}
+              <option value="{{ val }}" {% if order.payment_status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="dk-field">
+          <label for="o-courier">Courier Partner</label>
+          <input id="o-courier" name="courier_name" type="text" value="{{ order.courier_name }}" placeholder="e.g. Delhivery, DTDC, Shiprocket" />
+        </div>
+
+        <div class="dk-field">
+          <label for="o-track">AWB / Tracking ID</label>
+          <input id="o-track" name="tracking_id" type="text" value="{{ order.tracking_id }}" placeholder="Enter courier tracking number" />
+        </div>
+
+        <div class="dk-field">
+          <label for="o-note">Internal Staff Note (Not shown to customer)</label>
+          <textarea id="o-note" name="admin_note" rows="3" placeholder="Packing note, call follow-up, or UPI check note...">{{ order.admin_note }}</textarea>
+        </div>
+
+        <button type="submit" class="dk-btn dk-btn-primary dk-btn-block" style="min-height:40px;">
+          Save Order Update
+        </button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if selected_category %}{{ selected_category }} — {% endif %}Shop Pooja Samagri | {{ store_settings.store_name|default:"Tvamev" }}
+{% endblock %}
+
+{% block meta_description %}
+  Browse authentic {% if selected_category %}{{ selected_category }}{% else %}pooja samagri, brass diyas, havan kits, and spiritual essentials{% endif %} online at Tvamev.
+{% endblock %}
+
+{% block content %}
+  <section class="tv-shop-head">
+    <div class="tv-container">
+      <span class="tv-eyebrow">Tvamev Storefront</span>
+      <h1 class="tv-heading">
+        {% if selected_category %}
+          {{ selected_category }}
+        {% elif search_query %}
+          Search results for "{{ search_query }}"
+        {% else %}
+          All Sacred Essentials
+        {% endif %}
+      </h1>
+
+      <!-- Category Filter Chips -->
+      {% if categories %}
+        <div class="tv-cat-strip" style="margin-top:16px;">
+          <a
+            href="{% url 'shop' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+            class="tv-cat-chip {% if not selected_category %}is-active{% endif %}"
+          >
+            All Products
+          </a>
+          {% for cat in categories %}
+            <a
+              href="{% url 'shop' %}?category={{ cat|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by|urlencode }}{% endif %}"
+              class="tv-cat-chip {% if selected_category|lower == cat|lower %}is-active{% endif %}"
+            >
+              {{ cat }}
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Search + Sort Bar -->
+      <form method="get" action="{% url 'shop' %}" class="tv-shop-controls">
+        {% if selected_category %}
+          <input type="hidden" name="category" value="{{ selected_category }}" />
+        {% endif %}
+        <div class="tv-shop-search">
+          <input
+            type="search"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Search camphor, brass diya, pooja kit..."
+          />
+          <button type="submit" class="tv-btn tv-btn-primary tv-btn-sm">Search</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label for="tv-sort" style="font-size:0.8rem; color:var(--ink-muted); font-weight:600;">Sort:</label>
+          <select id="tv-sort" name="sort" class="tv-sort-select" onchange="this.form.submit()">
+            <option value="featured" {% if sort_by == 'featured' %}selected{% endif %}>Featured &amp; Bestsellers</option>
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="tv-section" style="padding-top:28px;">
+    <div class="tv-container">
+      <p style="font-size:0.84rem; color:var(--ink-muted); margin:0 0 18px;">
+        Showing <strong>{{ page_obj.paginator.count }}</strong> item{{ page_obj.paginator.count|pluralize }}
+        {% if selected_category %} in <strong>{{ selected_category }}</strong>{% endif %}
+        {% if search_query or selected_category %}
+          &bull; <a href="{% url 'shop' %}" style="color:var(--brand-maroon); font-weight:600;">Clear filters</a>
+        {% endif %}
+      </p>
+
+      {% if products %}
+        <div class="tv-product-grid">
+          {% for product in products %}
+            {% include "partials/product_card.html" %}
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+          <nav class="tv-pagination" aria-label="Catalog pagination">
+            {% if page_obj.has_previous %}
+              <a class="tv-page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by|urlencode }}{% endif %}">&larr; Prev</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if num == page_obj.number %}
+                <span class="tv-page-link is-current">{{ num }}</span>
+              {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                <a class="tv-page-link" href="?page={{ num }}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by|urlencode }}{% endif %}">{{ num }}</a>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <a class="tv-page-link" href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by|urlencode }}{% endif %}">Next &rarr;</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="tv-empty-box">
+          <h2 class="tv-heading" style="font-size:1.6rem;">No matching products found</h2>
+          <p style="color:var(--ink-secondary); margin:8px 0 18px;">
+            Try clearing your search keyword or exploring all sacred categories.
+          </p>
+          <a href="{% url 'shop' %}" class="tv-btn tv-btn-primary">View All Products</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

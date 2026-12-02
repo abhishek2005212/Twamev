@@ -1,0 +1,265 @@
+{% extends "desk/base.html" %}
+
+{% block title %}Products &amp; Stock{% endblock %}
+{% block page_title %}Products &amp; Inventory{% endblock %}
+
+{% block topbar_actions %}
+  {% if edit_product %}
+    <a href="{% url 'desk_products' %}" class="dk-btn dk-btn-ghost dk-btn-sm">+ Add New Product</a>
+  {% else %}
+    <button type="button" id="dk-toggle-prod-form" class="dk-btn dk-btn-primary dk-btn-sm">+ Add New Product</button>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <!-- Add / Edit Product Form Card -->
+  <div class="dk-card" id="dk-prod-form-card" {% if not edit_product %}style="display:none;"{% endif %}>
+    <div class="dk-card-head">
+      <h2>{% if edit_product %}Edit Product: {{ edit_product.name }}{% else %}Add New Sacred Product{% endif %}</h2>
+      {% if edit_product %}
+        <a href="{% url 'desk_products' %}" class="dk-btn dk-btn-ghost dk-btn-sm">Cancel Edit</a>
+      {% else %}
+        <button type="button" id="dk-close-prod-form" class="dk-btn dk-btn-ghost dk-btn-sm">Close</button>
+      {% endif %}
+    </div>
+
+    <form method="post" action="{% url 'desk_product_save' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if edit_product %}
+        <input type="hidden" name="product_id" value="{{ edit_product.id }}" />
+      {% endif %}
+
+      <div class="dk-form-grid">
+        <div class="dk-field">
+          <label for="p-name">Product Name *</label>
+          <input id="p-name" name="name" type="text" required value="{{ edit_product.name|default:'' }}" placeholder="e.g. Pure Bhimseni Camphor (250g)" />
+        </div>
+
+        <div class="dk-field">
+          <label for="p-cat">Category *</label>
+          <input id="p-cat" name="category" list="dk-cat-list" required value="{{ edit_product.category|default:'' }}" placeholder="e.g. Diyas and Incense" />
+          <datalist id="dk-cat-list">
+            {% for cat in categories %}
+              <option value="{{ cat }}"></option>
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <div class="dk-field">
+          <label for="p-price">Selling Price (₹) *</label>
+          <input id="p-price" name="price" type="number" step="0.01" min="0" required value="{{ edit_product.price|default:'' }}" placeholder="299" />
+        </div>
+
+        <div class="dk-field">
+          <label for="p-mrp">MRP / Original Price (₹)</label>
+          <input id="p-mrp" name="original_price" type="number" step="0.01" min="0" value="{{ edit_product.original_price|default:'0' }}" placeholder="399" />
+        </div>
+
+        <div class="dk-field">
+          <label for="p-stock">Available Stock *</label>
+          <input id="p-stock" name="stock" type="number" min="0" required value="{{ edit_product.stock|default:'10' }}" />
+        </div>
+
+        <div class="dk-field">
+          <label for="p-sku">SKU Code (Optional)</label>
+          <input id="p-sku" name="sku" type="text" value="{{ edit_product.sku|default:'' }}" placeholder="e.g. TVM-CAM-250" />
+        </div>
+
+        <div class="dk-field dk-field-full">
+          <label for="p-short">Short Tagline / Summary</label>
+          <input id="p-short" name="short_desc" type="text" value="{{ edit_product.short_desc|default:'' }}" placeholder="100% pure pine-derived camphor with zero paraffin soot" />
+        </div>
+
+        <div class="dk-field dk-field-full">
+          <label for="p-desc">Full Description</label>
+          <textarea id="p-desc" name="description" rows="3" placeholder="Detailed usage, weight, purity details, and box contents...">{{ edit_product.description|default:'' }}</textarea>
+        </div>
+
+        <div class="dk-field">
+          <label for="p-img-file">Upload Main Photo (JPG/PNG/WEBP, max 4MB)</label>
+          <input id="p-img-file" name="image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+          {% if edit_product and edit_product.primary_image %}
+            <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+              <img src="{{ edit_product.primary_image }}" alt="" style="width:42px; height:42px; object-fit:cover; border-radius:6px; border:1px solid var(--dk-border);" />
+              <small style="color:var(--dk-muted);">Current photo active (upload new to replace)</small>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="dk-field">
+          <label for="p-img-url">Or External Image URL</label>
+          <input id="p-img-url" name="image_url" type="url" value="{{ edit_product.image_url|default:'' }}" placeholder="https://..." />
+        </div>
+
+        <div class="dk-field">
+          <label for="p-highlights">Key Highlights (1 per line)</label>
+          <textarea id="p-highlights" name="highlights" rows="3" placeholder="100% Charcoal Free&#10;Hand-packed with care&#10;Ideal for daily aarti">{% if edit_product and edit_product.highlights %}{% for h in edit_product.highlights %}{{ h }}{% if not forloop.last %}
+{% endif %}{% endfor %}{% endif %}</textarea>
+        </div>
+
+        <div class="dk-field">
+          <label for="p-extra-imgs">Extra Gallery Image URLs (1 per line)</label>
+          <textarea id="p-extra-imgs" name="extra_images" rows="3" placeholder="https://...">{% if edit_product and edit_product.images %}{% for img in edit_product.images %}{{ img }}{% if not forloop.last %}
+{% endif %}{% endfor %}{% endif %}</textarea>
+        </div>
+
+        <div class="dk-field">
+          <label for="p-meta-title">SEO Meta Title (Optional)</label>
+          <input id="p-meta-title" name="meta_title" type="text" value="{{ edit_product.meta_title|default:'' }}" placeholder="Leave blank to use product name" />
+        </div>
+
+        <div class="dk-field">
+          <label for="p-meta-desc">SEO Meta Description (Optional)</label>
+          <input id="p-meta-desc" name="meta_description" type="text" value="{{ edit_product.meta_description|default:'' }}" placeholder="Short summary for Google Search" />
+        </div>
+
+        <div class="dk-field dk-field-full" style="flex-direction:row; flex-wrap:wrap; gap:18px; padding-top:4px;">
+          <label class="dk-check-row">
+            <input type="checkbox" name="is_available" {% if not edit_product or edit_product.is_available %}checked{% endif %} />
+            <span>Live on Storefront</span>
+          </label>
+          <label class="dk-check-row">
+            <input type="checkbox" name="is_bestseller" {% if edit_product and edit_product.is_bestseller %}checked{% endif %} />
+            <span>Mark as Bestseller</span>
+          </label>
+          <label class="dk-check-row">
+            <input type="checkbox" name="is_new_arrival" {% if edit_product and edit_product.is_new_arrival %}checked{% endif %} />
+            <span>Mark as New Arrival</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px;">
+        <button type="submit" class="dk-btn dk-btn-primary">
+          {% if edit_product %}Save Changes{% else %}Publish Product{% endif %}
+        </button>
+        {% if edit_product %}
+          <a href="{% url 'desk_products' %}" class="dk-btn dk-btn-ghost">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <!-- Filter Bar + Product List -->
+  <div class="dk-card">
+    <form method="get" action="{% url 'desk_products' %}" class="dk-filter-bar">
+      <input type="search" name="q" value="{{ search_q }}" placeholder="Search name, SKU, category..." style="min-width:210px; flex:1;" />
+      <select name="category">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category|lower == cat|lower %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <select name="stock">
+        <option value="">All Stock Levels</option>
+        <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Low Stock</option>
+        <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Out of Stock</option>
+      </select>
+      <button type="submit" class="dk-btn dk-btn-primary">Filter</button>
+      {% if search_q or selected_category or stock_filter %}
+        <a href="{% url 'desk_products' %}" class="dk-btn dk-btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+
+    {% if products %}
+      <div class="dk-table-wrap">
+        <table class="dk-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Quick Price / Stock / Live</th>
+              <th>Badges</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+              <tr>
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    {% if p.primary_image %}
+                      <img src="{{ p.primary_image }}" alt="{{ p.name }}" style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--dk-border); flex-shrink:0;" />
+                    {% else %}
+                      <div style="width:44px; height:44px; border-radius:8px; background:#FAF3E6; border:1px solid var(--dk-border); display:grid; place-items:center; font-family:var(--dk-font-serif); color:var(--dk-maroon); font-size:1.2rem; flex-shrink:0;">ॐ</div>
+                    {% endif %}
+                    <div>
+                      <strong>{{ p.name }}</strong>
+                      <div style="font-size:0.74rem; color:var(--dk-muted);">
+                        {{ p.category }}{% if p.sku %} &bull; {{ p.sku }}{% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <form method="post" action="{% url 'desk_product_quick_stock' p.id %}" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    {% csrf_token %}
+                    <input type="number" step="0.01" min="0" name="price" value="{{ p.price|floatformat:0 }}" title="Price (₹)" style="width:76px; height:30px; padding:0 6px; border:1px solid #D7C8B7; border-radius:6px; font-size:0.8rem;" />
+                    <input type="number" min="0" name="stock" value="{{ p.stock }}" title="Stock qty" style="width:60px; height:30px; padding:0 6px; border:1px solid #D7C8B7; border-radius:6px; font-size:0.8rem;" />
+                    <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.75rem; color:var(--dk-muted);">
+                      <input type="checkbox" name="is_available" {% if p.is_available %}checked{% endif %} />
+                      Live
+                    </label>
+                    <button type="submit" class="dk-btn dk-btn-outline dk-btn-sm">Save</button>
+                  </form>
+                </td>
+
+                <td>
+                  <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    {% if not p.is_available %}
+                      <span class="dk-badge dk-b-cancelled">Hidden</span>
+                    {% elif p.stock == 0 %}
+                      <span class="dk-badge dk-b-danger">Out of Stock</span>
+                    {% else %}
+                      <span class="dk-badge dk-b-ok">Active</span>
+                    {% endif %}
+                    {% if p.is_bestseller %}<span class="dk-badge dk-b-pending">Bestseller</span>{% endif %}
+                    {% if p.is_new_arrival %}<span class="dk-badge dk-b-confirmed">New</span>{% endif %}
+                  </div>
+                </td>
+
+                <td style="text-align:right; white-space:nowrap;">
+                  <a href="{% url 'desk_products' %}?edit={{ p.id }}" class="dk-btn dk-btn-ghost dk-btn-sm">Edit</a>
+                  <form method="post" action="{% url 'desk_product_delete' p.id %}" style="display:inline;" onsubmit="return confirm('Delete product {{ p.name|escapejs }}?');">
+                    {% csrf_token %}
+                    <button type="submit" class="dk-btn dk-btn-danger dk-btn-sm">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <div class="dk-pagination">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ search_q|urlencode }}&category={{ selected_category|urlencode }}&stock={{ stock_filter|urlencode }}">&larr; Prev</a>
+          {% endif %}
+          <span class="is-cur">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ search_q|urlencode }}&category={{ selected_category|urlencode }}&stock={{ stock_filter|urlencode }}">Next &rarr;</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--dk-muted); font-size:0.88rem; margin:6px 0 0;">No products found matching your filter.</p>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const card = document.getElementById("dk-prod-form-card");
+    document.getElementById("dk-toggle-prod-form")?.addEventListener("click", () => {
+      if (!card) return;
+      card.style.display = card.style.display === "none" ? "block" : "none";
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    document.getElementById("dk-close-prod-form")?.addEventListener("click", () => {
+      if (card) card.style.display = "none";
+    });
+  })();
+</script>
+{% endblock %}
